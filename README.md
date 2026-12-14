@@ -6,6 +6,8 @@ This project aims to answer that question for a recorded batch of motor telemetr
 
 **Status • Planning baseline.** The investigation workflow, Python tools and agent are planned. An external synthetic example has been checked for data consistency. No end-to-end agent run has been verified. This repository currently contains the design and evaluation plan.
 
+**Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
+
 **Start here → [Project roadmap and current checkpoint](PROJECT_ROADMAP.md)**
 
 | If you want to… | Read |
@@ -44,3 +46,9 @@ If a motor reports high values at 10:00:00 and 10:00:10, misses 10:00:20 and rep
 ## Working in public
 
 Keep credentials, unapproved source data, private review notes, raw traces and answer keys out of Git. Share only reviewed, sanitized evidence. See [the testing guide](docs/testing.md) for what to record.
+
+## License
+
+Copyright © 2026 Muhammed Ali Çelikkol. All rights reserved.
+
+This repository is public for portfolio review. Commercial and non-commercial reuse requires prior written permission, except where applicable law or GitHub’s Terms of Service permit it. See [LICENSE.md](LICENSE.md) for the full notice.

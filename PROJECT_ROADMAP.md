@@ -8,7 +8,7 @@ This is the project's source of truth for scope, progress and the next engineeri
 |---|---|
 | Last reviewed | 2026-12-14 |
 | Current stage | **M1 — Define the monitoring policy** |
-| Last completed work | M0 planning baseline. Architecture, milestones and test plan documented. |
+| Last completed work | M0 planning baseline. Architecture, milestones, test plan and [proprietary notice](LICENSE.md) documented. |
 | Verified outside the repository | Consistency checks on an initial synthetic example. See [evidence limits](docs/testing.md#evidence-record). |
 | Implementation | No agent, runtime or Python tools committed. No release tagged. |
 | Investigation history | 0 full runs. No agent findings or comparison results yet. |
@@ -138,5 +138,6 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 | Date | Stage | Evidence and new information | Remaining issue | First step next time |
 |---|---|---|---|---|
 | 2026-12-14 | M0 | [Design](docs/architecture.md) and [test plan](docs/testing.md) drafted | Monitoring policy open | Agree on M1 cases |
+| 2026-12-14 | M0 · Public repository | Checked all six uploaded files against the planning package, restored the architecture file extension and added [reuse terms](LICENSE.md). | No monitoring rules approved yet | Define how gaps and delayed arrivals affect continuity. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.
