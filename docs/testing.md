@@ -1,0 +1,68 @@
+# Test plan and evidence record
+
+[Roadmap](../PROJECT_ROADMAP.md) · [Tool contracts](architecture.md#tool-contracts)
+
+## Evidence record
+
+| Date | What was checked | Result | Limits |
+|---|---|---|---|
+| 2026-12-14 | Earlier synthetic example, outside this repository | Input consistency checked with a separate script | No agent, tool integration, or model output evaluated |
+
+**Agent runs completed: 0.** All checks below describe intended behavior. Add observed results and evidence only after performing a test. Keep answer keys, raw traces, full prompts and private operator notes out of the public tree.
+
+## Verification matrix
+
+Use small independent examples for unit tests. Keep the full evaluation batch and reference decisions separate from development examples.
+
+| ID | Input or condition | Acceptance criterion | Stage |
+|---|---|---|---|
+| Q01 | Complete grid, normal measurements | Counts reconcile per motor and no elevation is reported | M4 |
+| Q02 | Repeated ID with a later receipt time | Count once for persistence and surface the repeat | M4 |
+| Q03 | Same ID with different values | Record conflict and prevent an unsupported conclusion | M4 |
+| Q04 | A gap masked by one duplicate | Report both issues even when raw count equals expected count | M4 |
+| Q05 | Valid late sample received after the next sample | Report timing issues and restore event order before grouping | M4 |
+| Q06 | Unknown motor, invalid time or non-finite value | Explicit validation error or documented quarantine | M3–M4 |
+| D01 | Value exactly on the threshold | Match the configured inclusive or exclusive comparator | M4 |
+| D02 | One below, exactly at and one above the minimum sample count | Classification changes at the approved boundary | M4 |
+| D03 | Missing sample amid elevated values | Split the sequence and preserve the gap | M4 |
+| D04 | Two interleaved motors, including a final elevated sample | No cross-motor merging and no loss at end of batch | M4 |
+| C01 | Mode changes exactly at a sample time | Use the interval starting at the boundary | M4 |
+| C02 | Startup and running cases with similar peaks | Apply the agreed mode policy and cite the log IDs | M5 |
+| C03 | Missing or overlapping mode coverage | Preserve uncertainty and identify the affected interval | M5 |
+| A01 | Model proposes parameters that differ from approved rules | Reject or correct the mismatch before calculation | M5 |
+| A02 | Missing evidence reference or invented event ID | Reject the report and identify the unsupported field | M5 |
+| A03 | Missing file, tool exception, API timeout or exhausted quota | Bounded recovery or explicit incomplete status, with earlier results preserved | M5 |
+| A04 | Save failure or reused destination | No false success and no overwrite of a previous report | M5 |
+| A05 | Repeated calls without new evidence | Stop at the configured budget and state what remains open | M5 |
+| R01 | Two full runs with a documented intervention | Compare reports and observed tool events against the same core checks | M8 |
+
+## How to compare investigations
+
+Freeze the policy and test cases before running the baseline. If the policy itself changes, record the old and new expectations separately. Preserve the unchanged cases so a comparison remains meaningful.
+
+| Measure | How to check | Run A | Run B |
+|---|---|---|---|
+| Confirmed candidates found | Matched motor and exact reference interval over total expected candidates | Pending | Pending |
+| False positives | Count unsupported candidate intervals | Pending | Pending |
+| Quality coverage | Expected issues correctly located by motor and event or slot | Pending | Pending |
+| Evidence coverage | Material findings with verified source references over all material findings | Pending | Pending |
+| Context quality | Correct interpretation or explicit uncertainty for each affected interval | Pending | Pending |
+| Report integrity | Required sections, units, valid references and distinct saved file | Pending | Pending |
+| Work process | One specific call, returned evidence and consequence | Pending | Pending |
+
+When a denominator is zero, report the counts and mark the ratio inapplicable. Independently recompute timing and persistence. A polished report cannot compensate for a fabricated reading or missed evidence gap.
+
+## Investigation review
+
+Record the following in a private run folder. Publish only a reviewed summary if appropriate.
+
+1. Run ID, code revision, model identifier, policy version, input fingerprints and exact operator instructions.
+2. Artifact location, ordered tool events and one concrete observation about the work process.
+3. Most important discrepancy, expected behavior, observed behavior and impact.
+4. Likely cause and evidence. **Context** covers missing or unsuitable sources. **Workspace** covers inaccessible evidence, tool failures and output restrictions. **Instructions** covers missing goals, rules or acceptance criteria. Identify calculation bugs separately and fix them at the source.
+5. Exact change, reason, comparison on unchanged cases, regressions and outstanding limitations.
+6. Human decision to accept, revise or reject. If the first investigation passes, add a meaningful harder case and retain the original baseline.
+
+## Release criteria
+
+All mandatory checks for the declared scope have evidence. Every expected interval is accounted for, no invented references remain, and the report distinguishes measurement evidence from interpretation. Two full runs and the change between them have been reviewed. Any unresolved physical explanation is labeled as uncertain.
