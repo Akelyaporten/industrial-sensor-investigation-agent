@@ -1,0 +1,32 @@
+# Local credentials and development state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+service-account*.json
+.adk/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.vscode/
+.idea/
+.DS_Store
+
+# Private evaluation and runtime data
+agent_inputs/
+reviewer/
+private/
+runs/
+reports/
+traces/
+logs/
+*.log
+*.db
+*.sqlite*
