@@ -1,0 +1,79 @@
+# System architecture
+
+[Roadmap](../PROJECT_ROADMAP.md) · [Verification matrix](testing.md#verification-matrix)
+
+**Design status.** These are proposed contracts for the first implementation. No runtime is included in this planning baseline.
+
+## Scope and trust boundaries
+
+One operator starts an investigation over a fixed batch. The Python process controls which data can be read, which policy applies and where a report can be saved. Gemini interprets the task and selects tools through Google ADK. Pass only the permitted evidence needed for the current decision to the remote model. Keep the independent review key out of the model's workspace.
+
+```mermaid
+flowchart TD
+    O["Operator and approved policy"] --> A["ADK session"]
+    A <--> M["Gemini"]
+    A --> Q["Quality check"]
+    A --> D["Sequence detection"]
+    A --> C["Operating context"]
+    B["Validated local batch"] --> Q
+    B --> D
+    L["Interval log"] --> C
+    Q --> E["Evidence indexed by ID"]
+    D --> E
+    C --> E
+    E --> A
+    A --> V{"Report supported?"}
+    V -->|Yes| R["New Markdown report"]
+    V -->|No| X["Return gaps or stop"]
+    R --> H["Human review"]
+    X --> H
+```
+
+The agent can choose the order of permitted lookups. A report validator checks coverage regardless of tool order. Read-only tools operate on the same batch and approved policy throughout a run.
+
+## Input contract
+
+| Source | Required information | Interpretation |
+|---|---|---|
+| `measurements.json` | `start`, `end_exclusive`, `interval_seconds`, `motors`, `events` | One batch with an inclusive start and exclusive end |
+| Each event | `event_id`, `motor_id`, `event_time`, `received_at`, `vibration_rms_mm_s` | UTC time, finite value in mm/s RMS, one observation per expected slot |
+| `operating_log.json` | `intervals` containing `log_id`, `motor_id`, `start`, `end_exclusive`, `mode` | Match by motor and measurement time using half-open intervals |
+| Monitoring policy | Version, signal, units, comparator, threshold, minimum samples, delay limit, gap rules and mode policy | Owner-reviewed parameters fixed for the duration of a run |
+
+Reject unknown motors, malformed times and invalid windows with specific error messages. Preserve problematic rows as quality evidence where possible. If a required source is missing, stop or mark the affected finding unresolved under the agreed policy. A failed lookup must never become a clean bill of health.
+
+## Tool contracts
+
+| Planned Python function | Responsibilities | Required result |
+|---|---|---|
+| `check_data_quality(motor_id)` | Compare receipt order with event order. Check identity, expected slots, latency and conflicts. | Received, unique and expected counts, missing slots, duplicate IDs, delays, conflicts and out-of-order IDs |
+| `detect_anomalies(motor_id, threshold, min_samples)` | Validate arguments against the frozen policy and calculate contiguous elevated windows on canonical samples. | Policy ID, start and last sample, count, peak and units, event IDs and persistence result for each window |
+| `get_operating_context(motor_id, start_time, end_time)` | Look up log intervals covering the requested samples, including the final sample. | Covered sample times, log IDs, observed modes, gaps or contradictions |
+| `save_investigation_report(report)` | Check required sections, evidence references, coverage and permitted destination. | Run ID and saved path, or specific validation errors. Never overwrite another run. |
+
+All tools return structured data with a status and actionable errors. Keep the model away from arbitrary file reads, external actions and unrestricted output paths. Tools should return compact evidence summaries with IDs instead of full recordings.
+
+## Calculation rules for the proposed baseline
+
+1. Preserve arrival order for the quality check. Compare each motor's event time to the greatest prior event time received for that motor. A high transmission delay and an out-of-order arrival are separate findings.
+2. Count equivalent retransmissions once per motor and event ID, retaining repeat evidence. Quarantine incompatible payloads sharing the same identity. Treat different IDs at the same sample slot as an ambiguity to resolve.
+3. Compare actual slots to the declared grid, including its first and last expected samples. Missing slots must remain visible even if a duplicate restores the raw count.
+4. Sort valid unique samples by measurement time within each motor. In retrospective mode, include valid delayed samples after sorting. Split a sequence at a gap, invalid slot or below-threshold value.
+5. Apply the approved comparator. For a regular sequence of N samples at spacing T, the time from the first to last reading is (N − 1) × T. Preserve both timestamps and the sample count.
+6. Match each qualifying sample to the operating log. An interval ending exactly at a sample time excludes that sample. Flag incomplete, overlapping or mixed operating context, then apply the reviewed mode policy.
+
+## Report contract and stop conditions
+
+The Markdown report contains an executive summary, data quality, anomalous sequences, operating context, incident classification, supporting evidence, limitations and recommended follow-up. For every significant finding provide the motor, UTC range, measured values and units, event IDs, applicable policy, log IDs or missing context, and a defensible disposition.
+
+A complete run accounts for every motor and every candidate, even if a candidate remains unresolved. Stop once a single validated report is saved. Bound retries and total calls at session start. Stop with a clear incomplete status on budget exhaustion, unrecoverable input failure or failed save. A human assesses whether the interpretation follows from the facts.
+
+## Proposed repository layout
+
+| Location | Role | State |
+|---|---|---|
+| `README.md`, `PROJECT_ROADMAP.md`, `AGENTS.md`, `docs/` | Navigation, scope, handoff and review | Planning baseline |
+| `sensor_agent/` | ADK entry point, tool wrappers and policy enforcement | Planned |
+| `tests/` | Deterministic unit tests and sanitized integration cases | Planned |
+| `examples/` | Small, approved synthetic examples and policy | Planned |
+| `agent_inputs/`, `runs/`, `reviewer/` | Local batches, traces, reports and private evaluation | Excluded from version control |
