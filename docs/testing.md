@@ -18,8 +18,8 @@
 
 | Request | Expected function result | ADK evidence |
 |---|---|---|
-| M01 | Success with DEMO-101, DEMO-102 and DEMO-103 at 2.14, 5.37 and 2.26 mm/s RMS | Pending |
-| M99 | UNKNOWN_MOTOR with no readings | Pending |
+| M01 | Success with DEMO-101, DEMO-102 and DEMO-103 at 2.14, 5.37 and 2.26 mm/s RMS | Displayed IDs, values and unit match. Tool events pending. |
+| M99 | UNKNOWN_MOTOR with no readings | Displayed error and absence of readings match. Tool events pending. |
 
 The model must call the tool for both cases and report the returned evidence accurately. A correct-looking answer without a corresponding tool call is insufficient. Neither example counts as an investigation.
 

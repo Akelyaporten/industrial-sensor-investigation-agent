@@ -15,7 +15,7 @@ This is the project's source of truth for scope, progress and the next engineeri
 | Working budget | 180 minutes planned for M3–M9, plus reserve. Actual time spent has not been measured. |
 | Selected scope | Learning exercise on synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
 | Open decisions | Record exact local Python and Google Gen AI package versions. The UI shows ADK 2.16.1. |
-| Next action | Register [get_motor_samples](sensor_agent/telemetry.py) locally. Inspect M01 and M99 calls in ADK Events. |
+| Next action | Inspect the [get_motor_samples](sensor_agent/telemetry.py) function calls and responses for M01 and M99 in ADK Events. |
 | Next deliverable | Verified function arguments, returned evidence and user-facing response for both requests. |
 
 ## Objective and finish line
@@ -43,7 +43,7 @@ The first investigation uses vibration alone and a fixed threshold. This learnin
 | M0 · Planning | Preparatory | — | Roadmap, architecture and test plan | Documented |
 | M1 · Scope and policy | 25 min | M0 | Approved rules and reference examples | Complete for simulation |
 | M2 · Development environment | 35 min | M1 | Successful local start and model response | Connectivity passed |
-| M3 · One tool call | 20 min | M2 | Observable function call with checked response | Python checked, ADK pending |
+| M3 · One tool call | 20 min | M2 | Observable function call with checked response | Python and displayed replies checked, events pending |
 | M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | Planned |
 | M5 · Agent integration | 30 min | M3, M4 | Small end-to-end smoke test | Planned |
 | M6 · Investigation 1 | 15 min | M5 | Report A and observable events | Planned |
@@ -82,7 +82,7 @@ The [P0 policy](docs/monitoring-policy.md) includes five worked examples. Three 
 
 - [ ] Expose a read-only function for one known motor using [the input contract](docs/architecture.md#input-contract).
 - [ ] Inspect its name, arguments, returned evidence and the agent's response in the event history.
-- [ ] Try an unknown motor. Confirm a clear error reaches the user without fabricated measurements.
+- [x] Try an unknown motor. Confirm a clear error reaches the user without fabricated measurements.
 
 **Exit.** A reviewer can locate one successful call and one rejected request. The model cannot select arbitrary filesystem paths.
 
@@ -147,5 +147,6 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 | 2026-12-14 | M1 · Complete | P0 adopted for simulation. Three practice cases checked. [Engineering basis](docs/monitoring-policy.md#engineering-basis-and-limits) distinguishes industrial practices from synthetic settings. | No tool or agent testing yet. | Verify the local Python installation. |
 | 2026-12-14 | M2 · Connectivity | [Local ADK check](docs/testing.md#evidence-record) passed on the second request. | Python and SDK version numbers still to record. | Verify a read-only tool call in M3. |
 | 2026-12-14 | M3 · In progress | [Read-only lookup](sensor_agent/telemetry.py) passed five isolated Python tests. | Live ADK tool calls pending. | Register the function and inspect both tool responses. |
+| 2026-12-14 | M3 · Output review | [Both displayed replies](docs/testing.md#tool-call-check) matched the demo. | Function events still unverified. | Check the tool name, motor IDs and returned payloads in Events. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.
