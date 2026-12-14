@@ -7,16 +7,16 @@ This is the project's source of truth for scope, progress and the next engineeri
 | Field | Current value |
 |---|---|
 | Last reviewed | 2026-12-14 |
-| Current stage | **M2 — Development environment** |
-| Last completed work | M1 · [P0 monitoring policy](docs/monitoring-policy.md) adopted and hand calculations checked. |
-| Verified outside the repository | Consistency checks on an initial synthetic example. See [evidence limits](docs/testing.md#evidence-record). |
+| Current stage | **M3 — Verify one read-only tool call** |
+| Last completed work | M2 · ADK Web 2.16.1 displayed a successful model response on retry. |
+| Verified outside the repository | Synthetic input checks and the local connectivity test. See [evidence limits](docs/testing.md#evidence-record). |
 | Implementation | No agent, runtime or Python tools committed. No release tagged. |
 | Investigation history | 0 full runs. No agent findings or comparison results yet. |
-| Working budget | 215 minutes planned for M2–M9, plus reserve. Actual time spent has not been measured. |
+| Working budget | 180 minutes planned for M3–M9, plus reserve. Actual time spent has not been measured. |
 | Selected scope | Learning exercise on synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
-| Open decisions | Local Python environment, ADK version and Gemini access |
-| Next action | Check installed Python versions, create an isolated environment and verify the ADK import. |
-| Next deliverable | Record tested package versions, local UI startup and one successful non-sensitive model response. |
+| Open decisions | Record exact local Python and Google Gen AI package versions. The UI shows ADK 2.16.1. |
+| Next action | Register a read-only sample lookup and inspect a known and an unknown motor request in Events. |
+| Next deliverable | Verified function arguments, returned evidence and user-facing response for both requests. |
 
 ## Objective and finish line
 
@@ -42,8 +42,8 @@ The first investigation uses vibration alone and a fixed threshold. This learnin
 |---|---:|---|---|---|
 | M0 · Planning | Preparatory | — | Roadmap, architecture and test plan | Documented |
 | M1 · Scope and policy | 25 min | M0 | Approved rules and reference examples | Complete for simulation |
-| M2 · Development environment | 35 min | M1 | Successful local start and model response | Next |
-| M3 · One tool call | 20 min | M2 | Observable function call with checked response | Planned |
+| M2 · Development environment | 35 min | M1 | Successful local start and model response | Connectivity passed |
+| M3 · One tool call | 20 min | M2 | Observable function call with checked response | Active |
 | M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | Planned |
 | M5 · Agent integration | 30 min | M3, M4 | Small end-to-end smoke test | Planned |
 | M6 · Investigation 1 | 15 min | M5 | Report A and observable events | Planned |
@@ -68,10 +68,11 @@ The [P0 policy](docs/monitoring-policy.md) includes five worked examples. Three 
 
 ## M2 · Establish a reproducible environment
 
-- [ ] Create an isolated Python environment. Record the tested Python, ADK and dependency versions after a successful start.
-- [ ] Confirm Gemini access and quota with one small, non-sensitive request. Supply credentials from the environment.
-- [ ] Launch the ADK development UI locally and confirm a fresh session can be created.
-- [ ] Record the working launch procedure in the README once verified.
+- [x] Create an isolated Python environment and confirm the ADK version in the UI.
+- [ ] Record the exact Python and Google Gen AI SDK versions for reproducibility.
+- [x] Verify model connectivity with one successful non-sensitive request. Remaining quota was not measured.
+- [x] Launch the ADK development UI locally and confirm a fresh session can be created.
+- [x] Record the working launch procedure in the README once verified.
 
 **If blocked.** Continue M4 offline. If the time reserve is at risk, use a file-capable assistant for both investigations and disclose the change. Keep ADK integration open until it has actually passed.
 
@@ -142,5 +143,6 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 | 2026-12-14 | M0 · Public repository | Checked all six uploaded files against the planning package, restored the architecture file extension and added [reuse terms](LICENSE.md). | No monitoring rules approved yet | Define how gaps and delayed arrivals affect continuity. |
 | 2026-12-14 | M1 · Draft | Selected vibration-only scope for practice. Proposed timing and mode rules with [worked examples](docs/monitoring-policy.md#worked-examples-for-review). | Owner review pending. No agent runs. | Hand-check the sequences and review timing and mode choices. |
 | 2026-12-14 | M1 · Complete | P0 adopted for simulation. Three practice cases checked. [Engineering basis](docs/monitoring-policy.md#engineering-basis-and-limits) distinguishes industrial practices from synthetic settings. | No tool or agent testing yet. | Verify the local Python installation. |
+| 2026-12-14 | M2 · Connectivity | [Local ADK check](docs/testing.md#evidence-record) passed on the second request. | Python and SDK version numbers still to record. | Verify a read-only tool call in M3. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.

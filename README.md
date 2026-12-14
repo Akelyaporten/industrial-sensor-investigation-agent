@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status • Monitoring policy selected for the learning prototype.** The investigation workflow, Python tools and agent are planned. An external synthetic example has been checked for data consistency. No end-to-end agent run has been verified. This repository currently contains the design and evaluation plan.
+**Status · Local connectivity verified.** ADK Web 2.16.1 loaded the local agent and displayed the requested model response on a second attempt. The [test record](docs/testing.md#evidence-record) distinguishes this connectivity check from a full sensor investigation. The generated agent package is still local.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 
@@ -17,6 +17,19 @@ This project aims to answer that question for a recorded batch of motor telemetr
 | Understand which decisions belong to Python, Gemini and the reviewer | [System architecture and tool contracts](docs/architecture.md) |
 | Verify results and compare two investigations | [Test plan and evidence record](docs/testing.md) |
 | Continue work with a coding assistant | [Repository instructions](AGENTS.md) |
+
+## Local development check
+
+The observed setup uses Windows PowerShell, an activated Python virtual environment and ADK 2.16.1. From the repository root, an existing local `sensor_agent/agent.py` and `sensor_agent/__init__.py` are required for ADK Web. For a fresh setup, follow the [ADK Python quickstart](https://adk.dev/get-started/python/) to create a `sensor_agent` package if it does not already exist. Keep credentials in the ignored `sensor_agent/.env`.
+
+```powershell
+python --version
+python -m pip show google-adk google-genai
+git check-ignore -v sensor_agent/.env
+adk web --port 8000
+```
+
+Open [the local UI](http://localhost:8000), select `sensor_agent` and start a fresh session. Ask for the exact text `Agent connection successful.` Inspect the Events panel for the returned message. A successful response establishes connectivity only. Record the actual local Python and package versions before sharing reproduction instructions.
 
 ## Target workflow
 

@@ -9,8 +9,9 @@
 | 2026-12-14 | Earlier synthetic example, outside this repository | Input consistency checked with a separate script | No agent, tool integration, or model output evaluated |
 | 2026-12-14 | [P0 development examples](monitoring-policy.md#worked-examples-for-review) and separate synthetic fixture | Independent calculation checked the five sequence counts, the late example and operating coverage in the fixture. | Preliminary arithmetic only. Owner review, tool tests and agent evaluation pending. |
 | 2026-12-14 | Manual review of three additional practice sequences | Correctly identified the qualifying sequence, the missing slot and the 20-second span. An independent calculation reproduced run lengths of 1, 3 and 2 + 2. | Requirements exercise only. No agent execution. |
+| 2026-12-14 | M2 · Local ADK Web 2.16.1 connectivity | The first request received HTTP 503 due to high demand. A second request returned the exact requested phrase. | Observed in the local UI. No automatic retry, sensor tool execution or full investigation verified. |
 
-**Agent runs completed: 0.** All checks below describe intended behavior. Add observed results and evidence only after performing a test. Keep answer keys, raw traces, full prompts and private operator notes out of the public tree.
+**Full sensor investigations completed: 0.** All checks below describe intended behavior. Add observed results and evidence only after performing a test. Keep answer keys, raw traces, full prompts and private operator notes out of the public tree.
 
 ## Verification matrix
 
