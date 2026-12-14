@@ -7,14 +7,15 @@ This is the project's source of truth for scope, progress and the next engineeri
 | Field | Current value |
 |---|---|
 | Last reviewed | 2026-12-14 |
-| Current stage | **M1 — Define the monitoring policy** |
+| Current stage | **M1 — Review the [draft monitoring policy](docs/monitoring-policy.md)** |
 | Last completed work | M0 planning baseline. Architecture, milestones, test plan and [proprietary notice](LICENSE.md) documented. |
 | Verified outside the repository | Consistency checks on an initial synthetic example. See [evidence limits](docs/testing.md#evidence-record). |
 | Implementation | No agent, runtime or Python tools committed. No release tagged. |
 | Investigation history | 0 full runs. No agent findings or comparison results yet. |
 | Working budget | 240 minutes of planned work plus 60–120 minutes of reserve. Re-estimate when actual work starts. |
-| Open decisions | Intended user, monitoring criteria, choice of signals and local model access |
-| Next action | Write the decision the report supports, then define how to handle a delayed sample, a gap and missing mode evidence. |
+| Selected scope | Learning exercise on synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
+| Open decisions | Timing and mode review, hand calculations and local model access |
+| Next action | Hand-check the P0 examples and confirm the timing and operating-mode rules. |
 | Next deliverable | An owner-reviewed monitoring policy and a small set of independently checked examples. |
 
 ## Objective and finish line
@@ -33,14 +34,14 @@ The first release is complete when a reviewer can reproduce the numerical findin
 | Python calculations, one ADK agent, Gemini, local development UI | Distributed agents, vector search, custom dashboard |
 | One Markdown report per run and a private review record | Production hosting, notifications and database services |
 
-Vibration alone and a fixed threshold are **proposed defaults** for a short first iteration. The project owner can choose a different baseline at M1. If a change would require new data or overrun the budget, record the trade-off before extending the target.
+The first investigation uses vibration alone and a fixed threshold. This learning exercise makes no claim of industrial validation. If a change would require new data or overrun the budget, record the trade-off before extending the target.
 
 ## Critical path
 
 | Stage | Planned time | Depends on | Exit evidence | Status |
 |---|---:|---|---|---|
 | M0 · Planning | Preparatory | — | Roadmap, architecture and test plan | Documented |
-| M1 · Scope and policy | 25 min | M0 | Approved rules and reference examples | Next |
+| M1 · Scope and policy | 25 min | M0 | Approved rules and reference examples | Draft in review |
 | M2 · Development environment | 35 min | M1 | Successful local start and model response | Planned |
 | M3 · One tool call | 20 min | M2 | Observable function call with checked response | Planned |
 | M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | Planned |
@@ -54,10 +55,10 @@ M4 can proceed while model access is blocked. No model smoke test counts as a fu
 
 ## M1 · Define the decision and the policy
 
-**Question.** What will an engineer do differently after reading this report?
+The [P0 draft](docs/monitoring-policy.md) includes five worked examples. The core signal and threshold are selected. Timing and context decisions still need independent review.
 
-- [ ] Describe a genuine use case, intended reader and one decision the report can inform. Establish whether a simulation serves that purpose.
-- [ ] Choose the signals and units. Record the sampling interval, monitoring window, threshold, comparison operator and minimum consecutive sample count.
+- [x] Define the exercise as simulated triage. Practice determining which intervals merit review and which require more evidence.
+- [x] Select RMS vibration, the sample grid and the inclusive persistence rule for the synthetic batch.
 - [ ] Decide whether late arrivals count in a retrospective analysis. Define duplicate identity, conflict handling and the delay threshold separately.
 - [ ] Define how startup, running, mixed modes, gaps and missing log coverage affect a finding.
 - [ ] Declare the approved sources. Exclude unrelated data and keep the independent answer key and generator outside the tool workspace.
@@ -128,7 +129,7 @@ Start significant changes on a focused branch such as `feature/telemetry-quality
 |---|---|---|---|
 | D01 · One agent, four tools | Design direction | A single operator needs an auditable investigation | Independent roles would improve a measured failure |
 | D02 · Python owns measurements and policy checks | Design direction | Identical data and rules must reproduce the same intervals | Calculation requirements change |
-| D03 · Vibration with threshold persistence | Proposed | Matches the initial example and fits the time budget | M1 confirms signals and policy |
+| D03 · Vibration with threshold persistence | Selected for practice | Matches the initial example and fits the time budget | Evaluate after two full runs |
 | D04 · Keep reference answers private | Design direction | Independent evaluation requires separation | Review process changes |
 
 ## Handoff after each session
@@ -139,5 +140,6 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 |---|---|---|---|---|
 | 2026-12-14 | M0 | [Design](docs/architecture.md) and [test plan](docs/testing.md) drafted | Monitoring policy open | Agree on M1 cases |
 | 2026-12-14 | M0 · Public repository | Checked all six uploaded files against the planning package, restored the architecture file extension and added [reuse terms](LICENSE.md). | No monitoring rules approved yet | Define how gaps and delayed arrivals affect continuity. |
+| 2026-12-14 | M1 · Draft | Selected vibration-only scope for practice. Proposed timing and mode rules with [worked examples](docs/monitoring-policy.md#worked-examples-for-review). | Owner review pending. No agent runs. | Hand-check the sequences and review timing and mode choices. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.

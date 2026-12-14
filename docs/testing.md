@@ -7,6 +7,7 @@
 | Date | What was checked | Result | Limits |
 |---|---|---|---|
 | 2026-12-14 | Earlier synthetic example, outside this repository | Input consistency checked with a separate script | No agent, tool integration, or model output evaluated |
+| 2026-12-14 | [P0 development examples](monitoring-policy.md#worked-examples-for-review) and separate synthetic fixture | Independent calculation checked the five sequence counts, the late example and operating coverage in the fixture. | Preliminary arithmetic only. Owner review, tool tests and agent evaluation pending. |
 
 **Agent runs completed: 0.** All checks below describe intended behavior. Add observed results and evidence only after performing a test. Keep answer keys, raw traces, full prompts and private operator notes out of the public tree.
 

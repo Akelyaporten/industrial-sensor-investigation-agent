@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status • Planning baseline.** The investigation workflow, Python tools and agent are planned. An external synthetic example has been checked for data consistency. No end-to-end agent run has been verified. This repository currently contains the design and evaluation plan.
+**Status • Learning prototype in the design phase.** The investigation workflow, Python tools and agent are planned. An external synthetic example has been checked for data consistency. No end-to-end agent run has been verified. This repository currently contains the design and evaluation plan.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 
@@ -13,6 +13,7 @@ This project aims to answer that question for a recorded batch of motor telemetr
 | If you want to… | Read |
 |---|---|
 | Resume work, check scope or decide what comes next | [Project roadmap](PROJECT_ROADMAP.md) |
+| Review the proposed vibration and timing rules | [Draft monitoring policy](docs/monitoring-policy.md) |
 | Understand which decisions belong to Python, Gemini and the reviewer | [System architecture and tool contracts](docs/architecture.md) |
 | Verify results and compare two investigations | [Test plan and evidence record](docs/testing.md) |
 | Continue work with a coding assistant | [Repository instructions](AGENTS.md) |
@@ -37,7 +38,7 @@ flowchart TD
 
 One engineer investigates one recorded batch. Python computes measurements and time windows. A single agent selects investigation tools, interprets operating context and drafts a report. A human checks the evidence and decides what to investigate next.
 
-The first version uses synthetic data. The prototype will have no connection to live machinery. It will neither control equipment nor claim to diagnose a mechanical fault. Processing a recorded file still involves a remote model when Gemini is used.
+The first investigation uses synthetic vibration data to practice reviewing an agent’s findings. The chosen rule requires three consecutive readings of at least 5.0 mm/s RMS at ten-second intervals. The prototype will have no connection to live machinery. It will neither control equipment nor claim to diagnose a mechanical fault. Processing a recorded file still involves a remote model when Gemini is used.
 
 ## Example of the problem
 
