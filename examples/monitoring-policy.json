@@ -1,0 +1,26 @@
+{
+  "policy_id": "P0",
+  "scope": "synthetic_batch_only",
+  "signal": "vibration_rms_mm_s",
+  "unit": "mm/s RMS",
+  "interval_seconds": 10,
+  "threshold": 5.0,
+  "comparison": ">=",
+  "min_samples": 3,
+  "time_basis": "event_time",
+  "delay_flag_above_seconds": 10,
+  "include_valid_late_samples": true,
+  "identity_fields": ["motor_id", "event_id"],
+  "equivalent_repeats": "keep_earliest_receipt_and_flag",
+  "identity_conflict": "quarantine",
+  "gap": "break_sequence",
+  "interpolate": false,
+  "mode_interval": "[start,end_exclusive)",
+  "disposition": {
+    "short": "Short observation",
+    "unknown_or_ambiguous": "Verify context",
+    "running": "Engineering review",
+    "startup": "Startup observation",
+    "mixed": "Review transition"
+  }
+}

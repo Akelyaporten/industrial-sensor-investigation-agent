@@ -75,5 +75,5 @@ A complete run accounts for every motor and every candidate, even if a candidate
 | `README.md`, `PROJECT_ROADMAP.md`, `AGENTS.md`, `docs/` | Navigation, scope, handoff and review | Planning baseline |
 | `sensor_agent/` | ADK entry point, tool wrappers and policy enforcement | Planned |
 | `tests/` | Deterministic unit tests and sanitized integration cases | Planned |
-| `examples/` | Small, approved synthetic examples and policy | Planned |
+| `examples/` | [Synthetic P0 policy](../examples/monitoring-policy.json) | Policy available |
 | `agent_inputs/`, `runs/`, `reviewer/` | Local batches, traces, reports and private evaluation | Excluded from version control |

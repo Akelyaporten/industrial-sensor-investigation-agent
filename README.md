@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status • Learning prototype in the design phase.** The investigation workflow, Python tools and agent are planned. An external synthetic example has been checked for data consistency. No end-to-end agent run has been verified. This repository currently contains the design and evaluation plan.
+**Status • Monitoring policy selected for the learning prototype.** The investigation workflow, Python tools and agent are planned. An external synthetic example has been checked for data consistency. No end-to-end agent run has been verified. This repository currently contains the design and evaluation plan.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 
@@ -13,7 +13,7 @@ This project aims to answer that question for a recorded batch of motor telemetr
 | If you want to… | Read |
 |---|---|
 | Resume work, check scope or decide what comes next | [Project roadmap](PROJECT_ROADMAP.md) |
-| Review the proposed vibration and timing rules | [Draft monitoring policy](docs/monitoring-policy.md) |
+| Review the simulation rules | [Monitoring policy](docs/monitoring-policy.md) and [P0 settings](examples/monitoring-policy.json) |
 | Understand which decisions belong to Python, Gemini and the reviewer | [System architecture and tool contracts](docs/architecture.md) |
 | Verify results and compare two investigations | [Test plan and evidence record](docs/testing.md) |
 | Continue work with a coding assistant | [Repository instructions](AGENTS.md) |

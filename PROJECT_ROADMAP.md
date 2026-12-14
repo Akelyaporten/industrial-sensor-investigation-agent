@@ -7,16 +7,16 @@ This is the project's source of truth for scope, progress and the next engineeri
 | Field | Current value |
 |---|---|
 | Last reviewed | 2026-12-14 |
-| Current stage | **M1 — Review the [draft monitoring policy](docs/monitoring-policy.md)** |
-| Last completed work | M0 planning baseline. Architecture, milestones, test plan and [proprietary notice](LICENSE.md) documented. |
+| Current stage | **M2 — Development environment** |
+| Last completed work | M1 · [P0 monitoring policy](docs/monitoring-policy.md) adopted and hand calculations checked. |
 | Verified outside the repository | Consistency checks on an initial synthetic example. See [evidence limits](docs/testing.md#evidence-record). |
 | Implementation | No agent, runtime or Python tools committed. No release tagged. |
 | Investigation history | 0 full runs. No agent findings or comparison results yet. |
-| Working budget | 240 minutes of planned work plus 60–120 minutes of reserve. Re-estimate when actual work starts. |
+| Working budget | 215 minutes planned for M2–M9, plus reserve. Actual time spent has not been measured. |
 | Selected scope | Learning exercise on synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
-| Open decisions | Timing and mode review, hand calculations and local model access |
-| Next action | Hand-check the P0 examples and confirm the timing and operating-mode rules. |
-| Next deliverable | An owner-reviewed monitoring policy and a small set of independently checked examples. |
+| Open decisions | Local Python environment, ADK version and Gemini access |
+| Next action | Check installed Python versions, create an isolated environment and verify the ADK import. |
+| Next deliverable | Record tested package versions, local UI startup and one successful non-sensitive model response. |
 
 ## Objective and finish line
 
@@ -41,8 +41,8 @@ The first investigation uses vibration alone and a fixed threshold. This learnin
 | Stage | Planned time | Depends on | Exit evidence | Status |
 |---|---:|---|---|---|
 | M0 · Planning | Preparatory | — | Roadmap, architecture and test plan | Documented |
-| M1 · Scope and policy | 25 min | M0 | Approved rules and reference examples | Draft in review |
-| M2 · Development environment | 35 min | M1 | Successful local start and model response | Planned |
+| M1 · Scope and policy | 25 min | M0 | Approved rules and reference examples | Complete for simulation |
+| M2 · Development environment | 35 min | M1 | Successful local start and model response | Next |
 | M3 · One tool call | 20 min | M2 | Observable function call with checked response | Planned |
 | M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | Planned |
 | M5 · Agent integration | 30 min | M3, M4 | Small end-to-end smoke test | Planned |
@@ -55,14 +55,14 @@ M4 can proceed while model access is blocked. No model smoke test counts as a fu
 
 ## M1 · Define the decision and the policy
 
-The [P0 draft](docs/monitoring-policy.md) includes five worked examples. The core signal and threshold are selected. Timing and context decisions still need independent review.
+The [P0 policy](docs/monitoring-policy.md) includes five worked examples. Three additional hand calculations passed. The [JSON parameters](examples/monitoring-policy.json) apply to the simulation only.
 
 - [x] Define the exercise as simulated triage. Practice determining which intervals merit review and which require more evidence.
 - [x] Select RMS vibration, the sample grid and the inclusive persistence rule for the synthetic batch.
-- [ ] Decide whether late arrivals count in a retrospective analysis. Define duplicate identity, conflict handling and the delay threshold separately.
-- [ ] Define how startup, running, mixed modes, gaps and missing log coverage affect a finding.
-- [ ] Declare the approved sources. Exclude unrelated data and keep the independent answer key and generator outside the tool workspace.
-- [ ] Hand-check a short sequence, a qualifying sequence and a sequence interrupted by a gap.
+- [x] Decide whether late arrivals count in a retrospective analysis. Define duplicate identity, conflict handling and the delay threshold separately.
+- [x] Define how startup, running, mixed modes, gaps and missing log coverage affect a finding.
+- [x] Declare the approved sources. Exclude unrelated data and keep the independent answer key and generator outside the tool workspace.
+- [x] Hand-check a short sequence, a qualifying sequence and a sequence interrupted by a gap.
 
 **Exit.** The policy determines the expected result for each reference case without relying on model judgment. Keep the approved policy with the run inputs. Publish a sanitized example only if appropriate.
 
@@ -141,5 +141,6 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 | 2026-12-14 | M0 | [Design](docs/architecture.md) and [test plan](docs/testing.md) drafted | Monitoring policy open | Agree on M1 cases |
 | 2026-12-14 | M0 · Public repository | Checked all six uploaded files against the planning package, restored the architecture file extension and added [reuse terms](LICENSE.md). | No monitoring rules approved yet | Define how gaps and delayed arrivals affect continuity. |
 | 2026-12-14 | M1 · Draft | Selected vibration-only scope for practice. Proposed timing and mode rules with [worked examples](docs/monitoring-policy.md#worked-examples-for-review). | Owner review pending. No agent runs. | Hand-check the sequences and review timing and mode choices. |
+| 2026-12-14 | M1 · Complete | P0 adopted for simulation. Three practice cases checked. [Engineering basis](docs/monitoring-policy.md#engineering-basis-and-limits) distinguishes industrial practices from synthetic settings. | No tool or agent testing yet. | Verify the local Python installation. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.

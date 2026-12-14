@@ -2,7 +2,20 @@
 
 [Project checkpoint](../PROJECT_ROADMAP.md#current-checkpoint) · [Data contract](architecture.md#input-contract) · [Test plan](testing.md#verification-matrix)
 
-**P0 · Learning exercise.** The selected scope is vibration only, with a threshold of ≥5.0 mm/s RMS and three consecutive samples spaced 10 seconds apart. The timing and mode rules below are proposed for review before the first run. These values apply only to synthetic examples.
+**P0 · Learning exercise.** The selected scope is vibration only, with a threshold of ≥5.0 mm/s RMS and three consecutive samples spaced 10 seconds apart. The rules below were adopted on 2026-12-14 for the first simulation. Keep the [P0 JSON settings](../examples/monitoring-policy.json) with the two batch inputs.
+
+## Engineering basis and limits
+
+The exercise uses practices from industrial monitoring and message processing. The numerical settings and dispositions are local design choices. No equipment rating, alarm certification or conformity assessment follows from these examples.
+
+| Practice | Reference | What the exercise chooses |
+|---|---|---|
+| Evaluate vibration in its operating context | [ISO 20816-1](https://www.iso.org/standard/89921.html) and [ISO 20816-3](https://www.iso.org/standard/89922.html) discuss machine-specific criteria and steady operation. | Separate startup from running. Keep startup excursions visible and withhold a diagnosis. |
+| Separate source and receipt times | OPC UA distinguishes [source timestamps](https://reference.opcfoundation.org/specs/OPC-10000-4/7.11.3) and [server timestamps](https://reference.opcfoundation.org/specs/OPC-10000-4/7.11.4). | The exercise uses measurement and receipt time with a delay flag above one sampling period, assuming comparable clocks. |
+| Track data quality | [OPC UA aggregate quality](https://reference.opcfoundation.org/specs/OPC-10000-13/5.4.3.34) accounts for bad or absent data. | On this strictly periodic feed, a missing slot interrupts the evidence for persistence. The actual vibration during that gap is unknown. |
+| Recognize repeated messages | [Message ID deduplication](https://learn.microsoft.com/en-us/azure/service-bus-messaging/duplicate-detection) is one implementation example. | Count equivalent copies once and flag conflicting values instead of silently choosing one. |
+
+Three readings at 0, 10 and 20 seconds cover two sample intervals. They establish three elevated observations over a 20-second span. They cannot establish an uninterrupted 20-second exceedance between samples. A ten-second reporting interval is distinct from the rate at which a sensor samples a raw vibration waveform.
 
 ## Practice decision
 
@@ -61,4 +74,4 @@ These small development examples are independent of the private evaluation batch
 
 ## Owner review
 
-Independently calculate the short, qualifying and interrupted examples. Confirm how the exercise should handle late readings, startup and missing context. Record changes in the [roadmap](../PROJECT_ROADMAP.md). Freeze the approved policy with the run inputs. Keep private evaluation notes separate from this document.
+The reviewer correctly classified a single peak, a qualifying three-sample sequence and two short sequences separated by a missing sample. The elapsed time calculation also passed. The P0 rules are frozen for the simulation. Record changes under a new policy ID in the [roadmap](../PROJECT_ROADMAP.md). Keep private evaluation notes separate from this document.
