@@ -31,6 +31,26 @@ adk web --port 8000
 
 Open [the local UI](http://localhost:8000), select `sensor_agent` and start a fresh session. Ask for the exact text `Agent connection successful.` Inspect the Events panel for the returned message. A successful response establishes connectivity only. Record the actual local Python and package versions before sharing reproduction instructions.
 
+## M3 · Give the agent a read-only tool
+
+The [Python lookup](sensor_agent/telemetry.py) reads only the [three-row demo](examples/tool-demo.json). Its sole argument is a motor ID. It cannot select another data file. This exercise checks tool invocation before adding full validation and anomaly detection.
+
+From the project root, run `python -m unittest discover -s tests -v`. Keep your working model and credentials unchanged. In the locally generated `sensor_agent/agent.py`, add this import near the top.
+
+```python
+from .telemetry import get_motor_samples
+```
+
+Inside the existing `root_agent = Agent(...)` constructor, add the following argument. If a `tools` list already exists, append the function to that list once.
+
+```python
+tools=[get_motor_samples],
+```
+
+Pass the function itself. ADK uses its signature and docstring to describe the tool to the model. The Python function runs when the agent requests the tool with an argument.
+
+Restart ADK Web. In a fresh session ask the agent to call `get_motor_samples` for `M01` and show event IDs and readings. In a second session request `M99`. Inspect the **Events** panel for the function name, exact argument, return value and final text. Compare them against [the test record](docs/testing.md#tool-call-check). Keep the generated package entry point local until it has been checked for credentials.
+
 ## Target workflow
 
 ```mermaid

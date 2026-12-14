@@ -10,8 +10,18 @@
 | 2026-12-14 | [P0 development examples](monitoring-policy.md#worked-examples-for-review) and separate synthetic fixture | Independent calculation checked the five sequence counts, the late example and operating coverage in the fixture. | Preliminary arithmetic only. Owner review, tool tests and agent evaluation pending. |
 | 2026-12-14 | Manual review of three additional practice sequences | Correctly identified the qualifying sequence, the missing slot and the 20-second span. An independent calculation reproduced run lengths of 1, 3 and 2 + 2. | Requirements exercise only. No agent execution. |
 | 2026-12-14 | M2 · Local ADK Web 2.16.1 connectivity | The first request received HTTP 503 due to high demand. A second request returned the exact requested phrase. | Observed in the local UI. No automatic retry, sensor tool execution or full investigation verified. |
+| 2026-12-14 | M3 · [Python tests](../tests/test_telemetry.py) on Python 3.12.16 | Five tests passed for a known motor, unknown IDs, unavailable input, invalid JSON or container structure, and a motor without samples. | Isolated development environment. The local ADK entry point and Gemini were outside this test. |
 
 **Full sensor investigations completed: 0.** All checks below describe intended behavior. Add observed results and evidence only after performing a test. Keep answer keys, raw traces, full prompts and private operator notes out of the public tree.
+
+## Tool call check
+
+| Request | Expected function result | ADK evidence |
+|---|---|---|
+| M01 | Success with DEMO-101, DEMO-102 and DEMO-103 at 2.14, 5.37 and 2.26 mm/s RMS | Pending |
+| M99 | UNKNOWN_MOTOR with no readings | Pending |
+
+The model must call the tool for both cases and report the returned evidence accurately. A correct-looking answer without a corresponding tool call is insufficient. Neither example counts as an investigation.
 
 ## Verification matrix
 
