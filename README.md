@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status · M3 motor lookup verified.** The local ADK agent returned the three recorded M01 samples and rejected M99 without inventing readings. See the [tool evidence](docs/testing.md#tool-call-check). The generated entry point remains local. The next stage covers deterministic batch analysis.
+**Status · M3 motor lookup verified.** The local ADK agent returned the three recorded M01 samples and rejected M99 without inventing readings. See the [tool evidence](docs/testing.md#tool-call-check). The [ADK entry point](sensor_agent/agent.py) is included. The next stage covers deterministic batch analysis.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 
@@ -20,36 +20,28 @@ This project aims to answer that question for a recorded batch of motor telemetr
 
 ## Local development check
 
-The observed setup uses Windows PowerShell, an activated Python virtual environment and ADK 2.16.1. From the repository root, an existing local `sensor_agent/agent.py` and `sensor_agent/__init__.py` are required for ADK Web. For a fresh setup, follow the [ADK Python quickstart](https://adk.dev/get-started/python/) to create a `sensor_agent` package if it does not already exist. Keep credentials in the ignored `sensor_agent/.env`.
+The package includes the ADK entry point and the demo data. For a fresh Windows checkout, run these commands from the repository root in PowerShell. Skip environment creation if you already have a working virtual environment.
 
 ```powershell
-python --version
-python -m pip show google-adk google-genai
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 git check-ignore -v sensor_agent/.env
-adk web --port 8000
 ```
 
-Open [the local UI](http://localhost:8000), select `sensor_agent` and start a fresh session. Ask for the exact text `Agent connection successful.` Inspect the Events panel for the returned message. A successful response establishes connectivity only. Record the actual local Python and package versions before sharing reproduction instructions.
+The tests import the actual agent and call the Python lookup locally. They do not require an API key. For the live demo, set `GOOGLE_API_KEY` in the ignored `sensor_agent/.env` file using a local editor. Keep the key and ADK session data private.
 
-## M3 · Give the agent a read-only tool
-
-The [Python lookup](sensor_agent/telemetry.py) reads only the [three-row demo](examples/tool-demo.json). Its sole argument is a motor ID. It cannot select another data file. This exercise checks tool invocation before adding full validation and anomaly detection.
-
-From the project root, run `python -m unittest discover -s tests -v`. Keep your working model and credentials unchanged. In the locally generated `sensor_agent/agent.py`, add this import near the top.
-
-```python
-from .telemetry import get_motor_samples
+```powershell
+.\.venv\Scripts\adk.exe web --port 8000
 ```
 
-Inside the existing `root_agent = Agent(...)` constructor, add the following argument. If a `tools` list already exists, append the function to that list once.
+Open [the local UI](http://localhost:8000), select `sensor_agent` and start a fresh session.
 
-```python
-tools=[get_motor_samples],
-```
+## M3 · Verify the read-only tool
 
-Pass the function itself. ADK uses its signature and docstring to describe the tool to the model. The Python function runs when the agent requests the tool with an argument.
+The [agent](sensor_agent/agent.py) registers `get_motor_samples` in its tools list. The [lookup](sensor_agent/telemetry.py) accepts a motor ID and reads a fixed [three-row demo](examples/tool-demo.json). Its input cannot select a different file.
 
-Restart ADK Web. In a fresh session ask the agent to call `get_motor_samples` for `M01` and show event IDs and readings. In a second session request `M99`. Inspect the **Events** panel for the function name, exact argument, return value and final text. Compare them against [the test record](docs/testing.md#tool-call-check). Keep the generated package entry point local until it has been checked for credentials.
+Ask for the event IDs and readings for M01, then request M99 in a separate session. In **Events**, compare the function name, motor ID, result and final message against [the test record](docs/testing.md#tool-call-check). An unknown motor must produce an explicit error without any readings.
 
 ## Target workflow
 

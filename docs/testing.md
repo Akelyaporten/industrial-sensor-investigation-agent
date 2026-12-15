@@ -13,6 +13,7 @@
 | 2026-12-14 | M3 · [Python tests](../tests/test_telemetry.py) on Python 3.12.16 | Five tests passed for a known motor, unknown IDs, unavailable input, invalid JSON or container structure, and a motor without samples. | Isolated development environment. The local ADK entry point and Gemini were outside this test. |
 | 2026-12-15 | M3 · Review of M01 in ADK Web 2.16.1 and repeat of five Python tests | The tool response matched the [demo file](../examples/tool-demo.json). All five tests passed. | The returned motor ID identifies the lookup. The separate argument panel was not expanded. No M99 tool event was visible. |
 | 2026-12-15 | M3 · Unknown motor in ADK Web | The M99 function response matched the direct Python result exactly. The five lookup tests passed again. | The response identifies M99. The cropped view excludes the separate call arguments. This check covers the local demo only. |
+| 2026-12-15 | M3 · Fresh environment with Python 3.12.16, google-adk 2.16.1 and google-genai 3.9.0 | Dependency check and six tests passed, including [agent registration](../tests/test_agent.py) and the five lookup cases. | Offline check of the committed entry point. The operator’s Windows interpreter and SDK versions remain unconfirmed. |
 
 **Full sensor investigations completed: 0.** The verification matrix below lists planned acceptance criteria. Add observed results and evidence only after performing a test. Keep answer keys, raw traces, full prompts and private operator notes out of the public tree.
 

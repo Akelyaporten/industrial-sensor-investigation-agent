@@ -10,12 +10,12 @@ This is the project's source of truth for scope, progress and the next engineeri
 | Current stage | **M4 — Deterministic analysis · next** |
 | Last completed work | M3 · [Known and unknown motor lookups](docs/testing.md#tool-call-check) verified in local ADK Web. |
 | Verified outside the repository | Synthetic input checks and the local connectivity test. See [evidence limits](docs/testing.md#evidence-record). |
-| Implementation | M3 read-only demo lookup and tests committed on the feature branch. Agent entry point remains local. |
+| Implementation | ADK entry point, read-only demo lookup, tests and dependency declaration committed. |
 | Investigation history | 0 full runs. No agent findings or comparison results yet. |
 | Working budget | 160 minutes planned for M4–M9, plus reserve. Actual time spent has not been measured. |
 | Selected scope | Learning exercise on synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
-| Open decisions | Record exact local Python and Google Gen AI package versions. The UI shows ADK 2.16.1. |
-| Next action | Review the local ADK entry point for credentials, then sync the source files to the feature branch for review before merging. |
+| Open decisions | The separate Windows development environment still needs its exact Python and Google Gen AI SDK versions recorded. |
+| Next action | Start M4 on `feature/telemetry-quality` with measurement and operating log input validation. |
 | Next deliverable | M4 · Load measurements and operating intervals, preserve arrival order and validate the input structure before analyzing individual motors. |
 
 ## Objective and finish line
@@ -79,7 +79,6 @@ The [P0 policy](docs/monitoring-policy.md) includes five worked examples. Three 
 ## M3 · Verify a single tool interaction
 
 - [x] Check the read-only Python lookup on the synthetic development example. [Five tests](tests/test_telemetry.py) passed locally.
-
 - [x] Expose a read-only function for one known motor using [the input contract](docs/architecture.md#input-contract).
 - [x] Verify the M01 tool name, returned motor ID, sample evidence and final answer. The response echoes the requested ID.
 - [x] Verify the M99 function response and rejection payload against the displayed answer.
@@ -151,5 +150,6 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 | 2026-12-14 | M3 · Output review | [Both displayed replies](docs/testing.md#tool-call-check) matched the demo. | Function events still unverified. | Check the tool name, motor IDs and returned payloads in Events. |
 | 2026-12-15 | M3 · Successful lookup | [M01 evidence](docs/testing.md#tool-call-check) matched the demo and final answer. All five Python tests passed again. | M99 final text matches, but the tool event remains unverified. | Inspect the M99 response and confirm that no readings were returned. |
 | 2026-12-15 | M3 · Complete | [M99 rejection](docs/testing.md#tool-call-check) matched the direct Python result and the final reply. All five tests passed again. | Local ADK package files still need review before publication. | Sync the entry point, then begin M4 with input validation. |
+| 2026-12-15 | M3 · Entry point | Reviewed the published ADK configuration and verified [tool registration](tests/test_agent.py). Six offline tests passed in a fresh environment. | No full investigation yet. | Validate both input files on the M4 branch. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.
