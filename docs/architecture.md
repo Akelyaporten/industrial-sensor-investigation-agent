@@ -2,7 +2,7 @@
 
 [Roadmap](../PROJECT_ROADMAP.md) · [Verification matrix](testing.md#verification-matrix)
 
-**Design status.** These are proposed contracts for the first implementation. No runtime is included in this planning baseline.
+**Design status.** These are proposed contracts for the first implementation. The M3 [sample lookup](../sensor_agent/telemetry.py) is a teaching tool for one fixed demo file. It does not implement the four investigation contracts below.
 
 ## Scope and trust boundaries
 
@@ -73,7 +73,7 @@ A complete run accounts for every motor and every candidate, even if a candidate
 | Location | Role | State |
 |---|---|---|
 | `README.md`, `PROJECT_ROADMAP.md`, `AGENTS.md`, `docs/` | Navigation, scope, handoff and review | Planning baseline |
-| `sensor_agent/` | ADK entry point, tool wrappers and policy enforcement | Planned |
-| `tests/` | Deterministic unit tests and sanitized integration cases | Planned |
-| `examples/` | [Synthetic P0 policy](../examples/monitoring-policy.json) | Policy available |
+| `sensor_agent/` | ADK entry point and read-only M3 lookup | Python tests passed and local ADK responses verified for M01 and M99 |
+| `tests/` | Deterministic unit tests | M3 lookup and ADK registration covered |
+| `examples/` | [Synthetic P0 policy](../examples/monitoring-policy.json) | Policy and M3 demo available |
 | `agent_inputs/`, `runs/`, `reviewer/` | Local batches, traces, reports and private evaluation | Excluded from version control |

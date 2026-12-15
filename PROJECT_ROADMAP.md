@@ -6,17 +6,17 @@ This is the project's source of truth for scope, progress and the next engineeri
 
 | Field | Current value |
 |---|---|
-| Last reviewed | 2026-12-14 |
-| Current stage | **M3 — Verify one read-only tool call** |
-| Last completed work | M2 · ADK Web 2.16.1 displayed a successful model response on retry. |
+| Last reviewed | 2026-12-15 |
+| Current stage | **M4 — Deterministic analysis · next** |
+| Last completed work | M3 · [Known and unknown motor lookups](docs/testing.md#tool-call-check) verified in local ADK Web. |
 | Verified outside the repository | Synthetic input checks and the local connectivity test. See [evidence limits](docs/testing.md#evidence-record). |
-| Implementation | No agent, runtime or Python tools committed. No release tagged. |
+| Implementation | ADK entry point, read-only demo lookup, tests and dependency declaration committed. |
 | Investigation history | 0 full runs. No agent findings or comparison results yet. |
-| Working budget | 180 minutes planned for M3–M9, plus reserve. Actual time spent has not been measured. |
+| Working budget | 160 minutes planned for M4–M9, plus reserve. Actual time spent has not been measured. |
 | Selected scope | Learning exercise on synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
-| Open decisions | Record exact local Python and Google Gen AI package versions. The UI shows ADK 2.16.1. |
-| Next action | Register a read-only sample lookup and inspect a known and an unknown motor request in Events. |
-| Next deliverable | Verified function arguments, returned evidence and user-facing response for both requests. |
+| Open decisions | The separate Windows development environment still needs its exact Python and Google Gen AI SDK versions recorded. |
+| Next action | Start M4 on `feature/telemetry-quality` with measurement and operating log input validation. |
+| Next deliverable | M4 · Load measurements and operating intervals, preserve arrival order and validate the input structure before analyzing individual motors. |
 
 ## Objective and finish line
 
@@ -43,8 +43,8 @@ The first investigation uses vibration alone and a fixed threshold. This learnin
 | M0 · Planning | Preparatory | — | Roadmap, architecture and test plan | Documented |
 | M1 · Scope and policy | 25 min | M0 | Approved rules and reference examples | Complete for simulation |
 | M2 · Development environment | 35 min | M1 | Successful local start and model response | Connectivity passed |
-| M3 · One tool call | 20 min | M2 | Observable function call with checked response | Active |
-| M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | Planned |
+| M3 · One tool call | 20 min | M2 | Observable function call with checked response | Complete for the local demo |
+| M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | Next |
 | M5 · Agent integration | 30 min | M3, M4 | Small end-to-end smoke test | Planned |
 | M6 · Investigation 1 | 15 min | M5 | Report A and observable events | Planned |
 | M7 · Diagnosis | 20 min | M6 | Evidence-backed change decision | Planned |
@@ -78,9 +78,11 @@ The [P0 policy](docs/monitoring-policy.md) includes five worked examples. Three 
 
 ## M3 · Verify a single tool interaction
 
-- [ ] Expose a read-only function for one known motor using [the input contract](docs/architecture.md#input-contract).
-- [ ] Inspect its name, arguments, returned evidence and the agent's response in the event history.
-- [ ] Try an unknown motor. Confirm a clear error reaches the user without fabricated measurements.
+- [x] Check the read-only Python lookup on the synthetic development example. [Five tests](tests/test_telemetry.py) passed locally.
+- [x] Expose a read-only function for one known motor using [the input contract](docs/architecture.md#input-contract).
+- [x] Verify the M01 tool name, returned motor ID, sample evidence and final answer. The response echoes the requested ID.
+- [x] Verify the M99 function response and rejection payload against the displayed answer.
+- [x] Try an unknown motor. Confirm a clear error reaches the user without fabricated measurements.
 
 **Exit.** A reviewer can locate one successful call and one rejected request. The model cannot select arbitrary filesystem paths.
 
@@ -144,5 +146,10 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 | 2026-12-14 | M1 · Draft | Selected vibration-only scope for practice. Proposed timing and mode rules with [worked examples](docs/monitoring-policy.md#worked-examples-for-review). | Owner review pending. No agent runs. | Hand-check the sequences and review timing and mode choices. |
 | 2026-12-14 | M1 · Complete | P0 adopted for simulation. Three practice cases checked. [Engineering basis](docs/monitoring-policy.md#engineering-basis-and-limits) distinguishes industrial practices from synthetic settings. | No tool or agent testing yet. | Verify the local Python installation. |
 | 2026-12-14 | M2 · Connectivity | [Local ADK check](docs/testing.md#evidence-record) passed on the second request. | Python and SDK version numbers still to record. | Verify a read-only tool call in M3. |
+| 2026-12-14 | M3 · In progress | [Read-only lookup](sensor_agent/telemetry.py) passed five isolated Python tests. | Live ADK tool calls pending. | Register the function and inspect both tool responses. |
+| 2026-12-14 | M3 · Output review | [Both displayed replies](docs/testing.md#tool-call-check) matched the demo. | Function events still unverified. | Check the tool name, motor IDs and returned payloads in Events. |
+| 2026-12-15 | M3 · Successful lookup | [M01 evidence](docs/testing.md#tool-call-check) matched the demo and final answer. All five Python tests passed again. | M99 final text matches, but the tool event remains unverified. | Inspect the M99 response and confirm that no readings were returned. |
+| 2026-12-15 | M3 · Complete | [M99 rejection](docs/testing.md#tool-call-check) matched the direct Python result and the final reply. All five tests passed again. | Local ADK package files still need review before publication. | Sync the entry point, then begin M4 with input validation. |
+| 2026-12-15 | M3 · Entry point | Reviewed the published ADK configuration and verified [tool registration](tests/test_agent.py). Six offline tests passed in a fresh environment. | No full investigation yet. | Validate both input files on the M4 branch. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.

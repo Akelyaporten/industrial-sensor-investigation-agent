@@ -10,8 +10,21 @@
 | 2026-12-14 | [P0 development examples](monitoring-policy.md#worked-examples-for-review) and separate synthetic fixture | Independent calculation checked the five sequence counts, the late example and operating coverage in the fixture. | Preliminary arithmetic only. Owner review, tool tests and agent evaluation pending. |
 | 2026-12-14 | Manual review of three additional practice sequences | Correctly identified the qualifying sequence, the missing slot and the 20-second span. An independent calculation reproduced run lengths of 1, 3 and 2 + 2. | Requirements exercise only. No agent execution. |
 | 2026-12-14 | M2 · Local ADK Web 2.16.1 connectivity | The first request received HTTP 503 due to high demand. A second request returned the exact requested phrase. | Observed in the local UI. No automatic retry, sensor tool execution or full investigation verified. |
+| 2026-12-14 | M3 · [Python tests](../tests/test_telemetry.py) on Python 3.12.16 | Five tests passed for a known motor, unknown IDs, unavailable input, invalid JSON or container structure, and a motor without samples. | Isolated development environment. The local ADK entry point and Gemini were outside this test. |
+| 2026-12-15 | M3 · Review of M01 in ADK Web 2.16.1 and repeat of five Python tests | The tool response matched the [demo file](../examples/tool-demo.json). All five tests passed. | The returned motor ID identifies the lookup. The separate argument panel was not expanded. No M99 tool event was visible. |
+| 2026-12-15 | M3 · Unknown motor in ADK Web | The M99 function response matched the direct Python result exactly. The five lookup tests passed again. | The response identifies M99. The cropped view excludes the separate call arguments. This check covers the local demo only. |
+| 2026-12-15 | M3 · Fresh environment with Python 3.12.16, google-adk 2.16.1 and google-genai 3.9.0 | Dependency check and six tests passed, including [agent registration](../tests/test_agent.py) and the five lookup cases. | Offline check of the committed entry point. The operator’s Windows interpreter and SDK versions remain unconfirmed. |
 
-**Full sensor investigations completed: 0.** All checks below describe intended behavior. Add observed results and evidence only after performing a test. Keep answer keys, raw traces, full prompts and private operator notes out of the public tree.
+**Full sensor investigations completed: 0.** The verification matrix below lists planned acceptance criteria. Add observed results and evidence only after performing a test. Keep answer keys, raw traces, full prompts and private operator notes out of the public tree.
+
+## Tool call check
+
+| Request | Expected function result | ADK evidence |
+|---|---|---|
+| M01 | Success with DEMO-101, DEMO-102 and DEMO-103 at 2.14, 5.37 and 2.26 mm/s RMS | Verified. The get_motor_samples response returned status success and motor_id M01. All three event IDs, measurement times, receipt times and values match the demo. The final reply preserves the IDs, values and unit. |
+| M99 | UNKNOWN_MOTOR with no readings | Verified. The function response showed status error, code UNKNOWN_MOTOR and motor_id M99 with no samples. The final reply communicated that no readings were available. |
+
+The model must call the tool for both cases and report the returned evidence accurately. A correct-looking answer without a corresponding tool call is insufficient. Neither example counts as an investigation.
 
 ## Verification matrix
 
