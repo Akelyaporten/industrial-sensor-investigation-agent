@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status · M3 motor lookup verified.** The local ADK agent returned the three recorded M01 samples and rejected M99 without inventing readings. See the [tool evidence](docs/testing.md#tool-call-check). The [ADK entry point](sensor_agent/agent.py) is included. The next stage covers deterministic batch analysis.
+**Status · M4 in progress.** The [offline loader](sensor_agent/batch.py) validates both synthetic sources and preserves receipt order. The [live demo](docs/testing.md#tool-call-check) still uses the fixed M3 example. Per-motor quality checks are next.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 
@@ -42,6 +42,16 @@ Open [the local UI](http://localhost:8000), select `sensor_agent` and start a fr
 The [agent](sensor_agent/agent.py) registers `get_motor_samples` in its tools list. The [lookup](sensor_agent/telemetry.py) accepts a motor ID and reads a fixed [three-row demo](examples/tool-demo.json). Its input cannot select a different file.
 
 Ask for the event IDs and readings for M01, then request M99 in a separate session. In **Events**, compare the function name, motor ID, result and final message against [the test record](docs/testing.md#tool-call-check). An unknown motor must produce an explicit error without any readings.
+
+## M4 · Check the input loader offline
+
+Run the [batch tests](tests/test_batch.py) from the repository root with the virtual environment active.
+
+```powershell
+python -m unittest discover -s tests -p test_batch.py -v
+```
+
+These tests create two temporary JSON files. No API key or private dataset is required. The [input contract](docs/architecture.md#input-contract) explains which errors stop loading and which leave the readings available.
 
 ## Target workflow
 

@@ -7,16 +7,16 @@ This is the project's source of truth for scope, progress and the next engineeri
 | Field | Current value |
 |---|---|
 | Last reviewed | 2026-12-15 |
-| Current stage | **M4 — Deterministic analysis · next** |
-| Last completed work | M3 · [Known and unknown motor lookups](docs/testing.md#tool-call-check) verified in local ADK Web. |
+| Current stage | **M4 — Deterministic analysis · in progress** |
+| Last completed work | M4 input validation · [Loader tests](tests/test_batch.py) passed. M3 merged in [PR #1](https://github.com/Akelyaporten/industrial-sensor-investigation-agent/pull/1). |
 | Verified outside the repository | Synthetic input checks and the local connectivity test. See [evidence limits](docs/testing.md#evidence-record). |
-| Implementation | ADK entry point, read-only demo lookup, tests and dependency declaration committed. |
+| Implementation | ADK demo plus [offline batch loader](sensor_agent/batch.py) on `feature/telemetry-quality`. The loader is internal to Python. |
 | Investigation history | 0 full runs. No agent findings or comparison results yet. |
 | Working budget | 160 minutes planned for M4–M9, plus reserve. Actual time spent has not been measured. |
 | Selected scope | Learning exercise on synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
 | Open decisions | The separate Windows development environment still needs its exact Python and Google Gen AI SDK versions recorded. |
-| Next action | Start M4 on `feature/telemetry-quality` with measurement and operating log input validation. |
-| Next deliverable | M4 · Load measurements and operating intervals, preserve arrival order and validate the input structure before analyzing individual motors. |
+| Next action | Write a per-motor test in which a repeated event masks a missing slot (Q04). |
+| Next deliverable | M4 · Check repeats, conflicts, delays, arrival inversions and missing slots independently per motor. |
 
 ## Objective and finish line
 
@@ -44,7 +44,7 @@ The first investigation uses vibration alone and a fixed threshold. This learnin
 | M1 · Scope and policy | 25 min | M0 | Approved rules and reference examples | Complete for simulation |
 | M2 · Development environment | 35 min | M1 | Successful local start and model response | Connectivity passed |
 | M3 · One tool call | 20 min | M2 | Observable function call with checked response | Complete for the local demo |
-| M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | Next |
+| M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | In progress |
 | M5 · Agent integration | 30 min | M3, M4 | Small end-to-end smoke test | Planned |
 | M6 · Investigation 1 | 15 min | M5 | Report A and observable events | Planned |
 | M7 · Diagnosis | 20 min | M6 | Evidence-backed change decision | Planned |
@@ -88,7 +88,7 @@ The [P0 policy](docs/monitoring-policy.md) includes five worked examples. Three 
 
 ## M4 · Implement and test deterministic analysis
 
-- [ ] Load and validate the two JSON sources. Preserve record IDs and original receipt order.
+- [x] Load and validate the two JSON sources. Preserve record IDs and original receipt order.
 - [ ] Check duplicates, delays, arrival inversions and missing slots independently for each motor.
 - [ ] Build event-time sequences, split gaps, identify threshold crossings and return peak values with supporting IDs.
 - [ ] Match operating intervals and return missing or ambiguous coverage explicitly.
@@ -151,5 +151,6 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 | 2026-12-15 | M3 · Successful lookup | [M01 evidence](docs/testing.md#tool-call-check) matched the demo and final answer. All five Python tests passed again. | M99 final text matches, but the tool event remains unverified. | Inspect the M99 response and confirm that no readings were returned. |
 | 2026-12-15 | M3 · Complete | [M99 rejection](docs/testing.md#tool-call-check) matched the direct Python result and the final reply. All five tests passed again. | Local ADK package files still need review before publication. | Sync the entry point, then begin M4 with input validation. |
 | 2026-12-15 | M3 · Entry point | Reviewed the published ADK configuration and verified [tool registration](tests/test_agent.py). Six offline tests passed in a fresh environment. | No full investigation yet. | Validate both input files on the M4 branch. |
+| 2026-12-15 | M4 · Input validation | [Batch loading](docs/architecture.md#input-contract) passed eight new tests. The complete suite passed 14 tests. | Duplicate and timing analysis still pending. No time measurement or scope change. | Start with Q04, a duplicate masking a gap. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.

@@ -2,7 +2,7 @@
 
 [Roadmap](../PROJECT_ROADMAP.md) · [Verification matrix](testing.md#verification-matrix)
 
-**Design status.** These are proposed contracts for the first implementation. The M3 [sample lookup](../sensor_agent/telemetry.py) is a teaching tool for one fixed demo file. It does not implement the four investigation contracts below.
+**Design status.** The offline input loader is implemented. The four investigation tools are still planned. The M3 [sample lookup](../sensor_agent/telemetry.py) is a teaching tool for one fixed demo file. It does not implement the four investigation contracts below.
 
 ## Scope and trust boundaries
 
@@ -42,6 +42,15 @@ The agent can choose the order of permitted lookups. A report validator checks c
 
 Reject unknown motors, malformed times and invalid windows with specific error messages. Preserve problematic rows as quality evidence where possible. If a required source is missing, stop or mark the affected finding unresolved under the agreed policy. A failed lookup must never become a clean bill of health.
 
+### M4 loader behavior
+
+[load_batch](../sensor_agent/batch.py) reads the two fixed filenames from an operator-selected directory. It is an internal Python function. The ADK agent cannot choose the directory.
+
+- Invalid measurement files or headers raise `InputError`. P0 requires distinct motor IDs and whole ten-second slots. UTC timestamps use seconds, optional microseconds and an explicit Z or +00:00 suffix.
+- The event array defines receipt order. Valid rows retain their zero-based source positions and IDs, including repeats and late readings received after the observation window. Rejected rows retain their positions, available IDs and reasons. Reconcile the raw count as the number of accepted rows plus the number rejected.
+- A missing or malformed operating log sets `log_error` and withholds all intervals. Using partial context could hide an overlap. Measurements remain available. A valid empty log has no intervals and no source error. In either case the operating mode remains unresolved.
+- Valid overlaps and unfamiliar modes remain visible for the later coverage check. Loading alone makes no determination about persistence or motor condition.
+
 ## Tool contracts
 
 | Planned Python function | Responsibilities | Required result |
@@ -73,7 +82,7 @@ A complete run accounts for every motor and every candidate, even if a candidate
 | Location | Role | State |
 |---|---|---|
 | `README.md`, `PROJECT_ROADMAP.md`, `AGENTS.md`, `docs/` | Navigation, scope, handoff and review | Planning baseline |
-| `sensor_agent/` | ADK entry point and read-only M3 lookup | Python tests passed and local ADK responses verified for M01 and M99 |
-| `tests/` | Deterministic unit tests | M3 lookup and ADK registration covered |
+| `sensor_agent/` | ADK entry point, M3 lookup and M4 input validation | Demo verified in ADK Web and input loader tested offline |
+| `tests/` | Deterministic unit tests | M3 demo and M4 input validation covered |
 | `examples/` | [Synthetic P0 policy](../examples/monitoring-policy.json) | Policy and M3 demo available |
 | `agent_inputs/`, `runs/`, `reviewer/` | Local batches, traces, reports and private evaluation | Excluded from version control |
