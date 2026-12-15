@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status · M4 in progress.** The [offline loader](sensor_agent/batch.py) validates both synthetic sources and preserves receipt order. The [live demo](docs/testing.md#tool-call-check) still uses the fixed M3 example. Per-motor quality checks are next.
+**Status · M4 in progress.** The [offline loader](sensor_agent/batch.py) validates both synthetic sources and preserves receipt order. The [live demo](docs/testing.md#tool-call-check) still uses the fixed M3 example. The [quality checker](sensor_agent/quality.py) runs offline. Sequence detection comes next.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 
@@ -52,6 +52,26 @@ python -m unittest discover -s tests -p test_batch.py -v
 ```
 
 These tests create two temporary JSON files. No API key or private dataset is required. The [input contract](docs/architecture.md#input-contract) explains which errors stop loading and which leave the readings available.
+
+### Walk through Q04 · A duplicate hides a missing measurement
+
+With the virtual environment active, run this from the repository root. The [example](examples/quality_walkthrough.py) uses a [four-row synthetic file](examples/quality-demo/measurements.json).
+
+```powershell
+python -i -m examples.quality_walkthrough
+```
+
+The example leaves Python open. Inspect the two receipts, then measure the gap between the last two usable samples.
+
+```python
+batch.events[1]
+batch.events[2]
+report["missing_slots"]
+(samples[2].event_time - samples[1].event_time).total_seconds()
+exit()
+```
+
+Both E002 receipts represent the same reading at 10:00:10 UTC. Their receipt times differ by one second. The next usable reading is at 10:00:30. This 20-second gap leaves 10:00:20 unobserved, even though the number of receipts equals the number of expected slots. See the [regression test](tests/test_quality.py).
 
 ## Target workflow
 

@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "start": "2026-01-01T10:00:00Z",
+  "end_exclusive": "2026-01-01T10:00:40Z",
+  "interval_seconds": 10,
+  "motors": ["M01"],
+  "events": [
+    {"event_id": "E001", "motor_id": "M01", "event_time": "2026-01-01T10:00:00Z", "received_at": "2026-01-01T10:00:01Z", "vibration_rms_mm_s": 5.2},
+    {"event_id": "E002", "motor_id": "M01", "event_time": "2026-01-01T10:00:10Z", "received_at": "2026-01-01T10:00:11Z", "vibration_rms_mm_s": 5.4},
+    {"event_id": "E002", "motor_id": "M01", "event_time": "2026-01-01T10:00:10Z", "received_at": "2026-01-01T10:00:12Z", "vibration_rms_mm_s": 5.4},
+    {"event_id": "E004", "motor_id": "M01", "event_time": "2026-01-01T10:00:30Z", "received_at": "2026-01-01T10:00:31Z", "vibration_rms_mm_s": 5.7}
+  ]
+}

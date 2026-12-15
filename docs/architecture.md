@@ -2,7 +2,7 @@
 
 [Roadmap](../PROJECT_ROADMAP.md) · [Verification matrix](testing.md#verification-matrix)
 
-**Design status.** The offline input loader is implemented. The four investigation tools are still planned. The M3 [sample lookup](../sensor_agent/telemetry.py) is a teaching tool for one fixed demo file. It does not implement the four investigation contracts below.
+**Design status.** Input loading and per-motor quality checks work offline. ADK registration of the investigation tools is planned for M5. The M3 [sample lookup](../sensor_agent/telemetry.py) is a teaching tool for one fixed demo file. It does not implement the four investigation contracts below.
 
 ## Scope and trust boundaries
 
@@ -51,6 +51,16 @@ Reject unknown motors, malformed times and invalid windows with specific error m
 - A missing or malformed operating log sets `log_error` and withholds all intervals. Using partial context could hide an overlap. Measurements remain available. A valid empty log has no intervals and no source error. In either case the operating mode remains unresolved.
 - Valid overlaps and unfamiliar modes remain visible for the later coverage check. Loading alone makes no determination about persistence or motor condition.
 
+### M4 quality checks
+
+Construct [QualityChecker](../sensor_agent/quality.py) with one validated batch. Its `check_data_quality(motor_id)` method returns a JSON-compatible summary. Success means the check completed. Inspect the issues even when the status is successful.
+
+1. Select the motor first. Find delays and arrival inversions in original file order, including repeated receipts. A rejected row with a known motor contributes to its receipt count and rejection list. Unassigned rows remain in `batch.rejected` for batch review.
+2. Group by event ID and by slot separately. `unique_count` counts distinct IDs among accepted rows. For identical payloads keep the earliest receipt, breaking ties by source position. A conflicting ID makes all its slots unresolved, even if another ID competes at one of them.
+3. Walk the ten-second grid. A missing slot has no accepted reading. An unresolved slot has conflicting evidence. Each expected slot is usable, missing or unresolved. Only usable readings appear in `samples(motor_id)`, ordered by measurement time. Always compare adjacent timestamps when building runs.
+
+The [Q04 example](../examples/quality_walkthrough.py) shows the original receipts alongside the quality report and usable samples.
+
 ## Tool contracts
 
 | Planned Python function | Responsibilities | Required result |
@@ -82,7 +92,7 @@ A complete run accounts for every motor and every candidate, even if a candidate
 | Location | Role | State |
 |---|---|---|
 | `README.md`, `PROJECT_ROADMAP.md`, `AGENTS.md`, `docs/` | Navigation, scope, handoff and review | Planning baseline |
-| `sensor_agent/` | ADK entry point, M3 lookup and M4 input validation | Demo verified in ADK Web and input loader tested offline |
-| `tests/` | Deterministic unit tests | M3 demo and M4 input validation covered |
-| `examples/` | [Synthetic P0 policy](../examples/monitoring-policy.json) | Policy and M3 demo available |
+| `sensor_agent/` | ADK entry point, M3 lookup and M4 input and quality checks | Demo verified in ADK Web and M4 checked offline |
+| `tests/` | Deterministic unit tests | M3 demo, M4 input and quality checks covered |
+| `examples/` | [Synthetic P0 policy](../examples/monitoring-policy.json) | Policy, M3 demo and Q04 walkthrough available |
 | `agent_inputs/`, `runs/`, `reviewer/` | Local batches, traces, reports and private evaluation | Excluded from version control |
