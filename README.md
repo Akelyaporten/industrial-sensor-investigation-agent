@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status · Local connectivity verified.** ADK Web 2.16.1 loaded the local agent and displayed the requested model response on a second attempt. The [test record](docs/testing.md#evidence-record) distinguishes this connectivity check from a full sensor investigation. The generated agent package is still local.
+**Status · M3 motor lookup verified.** The local ADK agent returned the three recorded M01 samples and rejected M99 without inventing readings. See the [tool evidence](docs/testing.md#tool-call-check). The generated entry point remains local. The next stage covers deterministic batch analysis.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 

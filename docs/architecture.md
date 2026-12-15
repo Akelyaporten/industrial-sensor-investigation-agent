@@ -73,7 +73,7 @@ A complete run accounts for every motor and every candidate, even if a candidate
 | Location | Role | State |
 |---|---|---|
 | `README.md`, `PROJECT_ROADMAP.md`, `AGENTS.md`, `docs/` | Navigation, scope, handoff and review | Planning baseline |
-| `sensor_agent/` | Python lookup for M3 | Lookup tested independently, ADK wiring pending |
+| `sensor_agent/` | Python lookup for M3 | Python tests passed and local ADK responses verified for M01 and M99 |
 | `tests/` | Deterministic unit tests | M3 lookup cases available |
 | `examples/` | [Synthetic P0 policy](../examples/monitoring-policy.json) | Policy and M3 demo available |
 | `agent_inputs/`, `runs/`, `reviewer/` | Local batches, traces, reports and private evaluation | Excluded from version control |

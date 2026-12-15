@@ -12,15 +12,16 @@
 | 2026-12-14 | M2 · Local ADK Web 2.16.1 connectivity | The first request received HTTP 503 due to high demand. A second request returned the exact requested phrase. | Observed in the local UI. No automatic retry, sensor tool execution or full investigation verified. |
 | 2026-12-14 | M3 · [Python tests](../tests/test_telemetry.py) on Python 3.12.16 | Five tests passed for a known motor, unknown IDs, unavailable input, invalid JSON or container structure, and a motor without samples. | Isolated development environment. The local ADK entry point and Gemini were outside this test. |
 | 2026-12-15 | M3 · Review of M01 in ADK Web 2.16.1 and repeat of five Python tests | The tool response matched the [demo file](../examples/tool-demo.json). All five tests passed. | The returned motor ID identifies the lookup. The separate argument panel was not expanded. No M99 tool event was visible. |
+| 2026-12-15 | M3 · Unknown motor in ADK Web | The M99 function response matched the direct Python result exactly. The five lookup tests passed again. | The response identifies M99. The cropped view excludes the separate call arguments. This check covers the local demo only. |
 
-**Full sensor investigations completed: 0.** All checks below describe intended behavior. Add observed results and evidence only after performing a test. Keep answer keys, raw traces, full prompts and private operator notes out of the public tree.
+**Full sensor investigations completed: 0.** The verification matrix below lists planned acceptance criteria. Add observed results and evidence only after performing a test. Keep answer keys, raw traces, full prompts and private operator notes out of the public tree.
 
 ## Tool call check
 
 | Request | Expected function result | ADK evidence |
 |---|---|---|
 | M01 | Success with DEMO-101, DEMO-102 and DEMO-103 at 2.14, 5.37 and 2.26 mm/s RMS | Verified. The get_motor_samples response returned status success and motor_id M01. All three event IDs, measurement times, receipt times and values match the demo. The final reply preserves the IDs, values and unit. |
-| M99 | UNKNOWN_MOTOR with no readings | The displayed reply and direct Python check match. The ADK function call and error payload remain to be checked. |
+| M99 | UNKNOWN_MOTOR with no readings | Verified. The function response showed status error, code UNKNOWN_MOTOR and motor_id M99 with no samples. The final reply communicated that no readings were available. |
 
 The model must call the tool for both cases and report the returned evidence accurately. A correct-looking answer without a corresponding tool call is insufficient. Neither example counts as an investigation.
 
