@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status · M4 in progress.** The [offline loader](sensor_agent/batch.py) validates both synthetic sources and preserves receipt order. The [live demo](docs/testing.md#tool-call-check) still uses the fixed M3 example. The [quality checker](sensor_agent/quality.py), [sequence detector](sensor_agent/anomalies.py) and [operating context lookup](sensor_agent/context.py) run offline. Report validation and storage come next.
+**Status · M4 verified offline.** The [offline loader](sensor_agent/batch.py) validates both synthetic sources and preserves receipt order. The [live demo](docs/testing.md#tool-call-check) still uses the fixed M3 example. The [quality checker](sensor_agent/quality.py), [sequence detector](sensor_agent/anomalies.py) and [operating context lookup](sensor_agent/context.py) run offline. The [report writer](sensor_agent/reports.py) checks structured findings and saves Markdown. ADK integration of the four investigation tools comes next.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 
@@ -92,6 +92,18 @@ python -i -m examples.context_walkthrough
 ```
 
 STARTUP ends at 30 s and RUNNING begins at 30 s. Inspect `context["samples"][2]` to see which log covers the reading at that instant. The detector still returns a single five-reading sequence. Its first two readings belong to STARTUP and its last three to RUNNING. Under [P0](docs/monitoring-policy.md#choose-a-disposition), this calls for a transition review. Type `exit()` when finished.
+
+### Validate and save a practice report
+
+Run the [report walkthrough](examples/report_walkthrough.py) in the active environment.
+
+```powershell
+python -i -m examples.report_walkthrough
+```
+
+The example first submits a fictitious S999 reference, then corrects it to S3. Only the valid draft creates a Markdown file in the ignored `runs/practice/` directory. A second save for the same run returns `DESTINATION_EXISTS`. Inspect `draft` or `print(path.read_text(encoding="utf-8"))` in Python after a successful save. Type `exit()` to return to PowerShell.
+
+The output directory must support hard links. Each new walkthrough invocation creates its own run ID. This is an offline exercise with [structured input](docs/architecture.md#report-contract-and-stop-conditions). No model session is involved.
 
 ## Target workflow
 

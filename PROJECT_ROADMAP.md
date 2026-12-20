@@ -7,16 +7,16 @@ This is the project's source of truth for scope, progress and the next engineeri
 | Field | Current value |
 |---|---|
 | Last reviewed | 2026-12-20 |
-| Current stage | **M4 — Deterministic analysis · in progress** |
-| Last completed work | M4 operating context · [C01 and nine additional offline tests](tests/test_context.py) passed. |
+| Current stage | **M5 — Agent integration · next** |
+| Last completed work | M4 · All 58 offline tests passed, including [13 report checks](tests/test_reports.py). |
 | Verified outside the repository | Synthetic input checks and the local connectivity test. See [evidence limits](docs/testing.md#evidence-record). |
-| Implementation | ADK demo plus [loader](sensor_agent/batch.py), [quality checker](sensor_agent/quality.py), [sequence detector](sensor_agent/anomalies.py) and [operating context](sensor_agent/context.py) on `feature/telemetry-quality`. M4 runs offline. |
+| Implementation | ADK demo plus [loader](sensor_agent/batch.py), [quality checker](sensor_agent/quality.py), [sequence detector](sensor_agent/anomalies.py), [operating context](sensor_agent/context.py) and [report writer](sensor_agent/reports.py) on `feature/telemetry-quality`. M4 runs offline. |
 | Investigation history | 0 full runs. No agent findings or comparison results yet. |
 | Working budget | 160 minutes planned for M4–M9, plus reserve. Actual time spent has not been measured. |
 | Selected scope | Learning exercise on synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
 | Open decisions | The separate Windows development environment still needs its exact Python and Google Gen AI SDK versions recorded. |
-| Next action | Test report validation with an invented event ID. The validator must reject the unsupported finding before saving any file. |
-| Next deliverable | M4 · Validate the report against the batch, then save versioned Markdown without overwriting an earlier run. |
+| Next action | Bind the four investigation tools to a shared synthetic batch and a fresh report writer for each ADK run. |
+| Next deliverable | M5 · Verify tool registration and a small end-to-end ADK exercise with operator-written instructions. |
 
 ## Objective and finish line
 
@@ -44,7 +44,7 @@ The first investigation uses vibration alone and a fixed threshold. This learnin
 | M1 · Scope and policy | 25 min | M0 | Approved rules and reference examples | Complete for simulation |
 | M2 · Development environment | 35 min | M1 | Successful local start and model response | Connectivity passed |
 | M3 · One tool call | 20 min | M2 | Observable function call with checked response | Complete for the local demo |
-| M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | In progress |
+| M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | Complete offline |
 | M5 · Agent integration | 30 min | M3, M4 | Small end-to-end smoke test | Planned |
 | M6 · Investigation 1 | 15 min | M5 | Report A and observable events | Planned |
 | M7 · Diagnosis | 20 min | M6 | Evidence-backed change decision | Planned |
@@ -92,7 +92,7 @@ The [P0 policy](docs/monitoring-policy.md) includes five worked examples. Three 
 - [x] Check duplicates, delays, arrival inversions and missing slots independently for each motor.
 - [x] Build event-time sequences, split gaps, identify threshold crossings and return peak values with supporting IDs.
 - [x] Match operating intervals and return missing or ambiguous coverage explicitly.
-- [ ] Implement report validation and safe, versioned output. Exercise calculations independently of the LLM.
+- [x] Implement report validation and safe, versioned output. Exercise calculations independently of the LLM.
 
 **Exit.** The relevant [test cases](docs/testing.md#verification-matrix) pass with recorded evidence. Any mismatch has a documented cause and correction.
 
@@ -155,5 +155,6 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 | 2026-12-15 | M4 · Quality | Operator confirmed the original 14 tests on Windows. The expanded offline suite passed 25 tests. [Q04 walkthrough](examples/quality_walkthrough.py) shows four receipts and three usable slots. | Persistence and context pending. No timing recorded. | Check D03 against the same example. |
 | 2026-12-20 | M4 · Sequence detection | All 35 offline tests passed. [Five-reading exercise](examples/anomaly_walkthrough.py) starts at 10 s and meets persistence at 30 s. Q04 splits into two readings and one. | No model run or time measurement. Operating context and report validation pending. | Test the C01 operating mode boundary. |
 | 2026-12-20 | M4 · Operating context | All 45 offline tests passed. [Transition walkthrough](examples/context_walkthrough.py) assigns the sample at 30 s to RUNNING. | No full run or time measurement. Report validation and storage pending. | Reject a fabricated measurement ID before writing a report. |
+| 2026-12-20 | M4 · Complete offline | [Report walkthrough](examples/report_walkthrough.py) rejected S999, saved a validated draft and refused a repeat save. 58 tests passed. | Structured JSON findings only. No full investigation or time measurement. | Bind all four tools in M5 and verify isolation between runs. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.

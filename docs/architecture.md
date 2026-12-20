@@ -2,7 +2,7 @@
 
 [Roadmap](../PROJECT_ROADMAP.md) · [Verification matrix](testing.md#verification-matrix)
 
-**Design status.** Input loading, quality checks, sequence detection and operating context lookup work offline. ADK registration of the investigation tools is planned for M5. The M3 [sample lookup](../sensor_agent/telemetry.py) is a teaching tool for one fixed demo file. It does not implement the four investigation contracts below.
+**Design status.** Input loading, quality checks, sequence detection, operating context lookup and report generation work offline. ADK registration of the investigation tools is planned for M5. The M3 [sample lookup](../sensor_agent/telemetry.py) is a teaching tool for one fixed demo file. It does not implement the four investigation contracts below.
 
 ## Scope and trust boundaries
 
@@ -97,6 +97,24 @@ All tools return structured data with a status and actionable errors. Keep the m
 
 ## Report contract and stop conditions
 
+[ReportWriter](../sensor_agent/reports.py) binds one validated batch, an operator-controlled output directory and a generated run ID. The only argument to `save_investigation_report(report)` is a JSON string containing the proposed findings. This [transition example](../examples/report_walkthrough.py) represents five elevated readings.
+
+```json
+{
+  "M01": [{
+    "event_ids": ["S1", "S2", "S3", "S4", "S5"],
+    "log_ids": ["L1", "L2"],
+    "unresolved_event_ids": [],
+    "disposition": "Review transition"
+  }]
+}
+```
+
+- Include every motor exactly once. List all elevated windows in detector order, including short observations. Use an empty list when usable readings have no elevations. A motor with no usable evidence blocks publication.
+- Include all event IDs in measurement order and each matching log ID once. List event IDs with missing, unknown, overlapping or unavailable coverage in order. If S3 has no matching interval, include it in `unresolved_event_ids` and choose `Verify context` for the persistent sequence. A short sequence stays a `Short observation` even with incomplete context.
+- Python independently recomputes windows and coverage, checks the [P0 disposition](monitoring-policy.md#choose-a-disposition), and renders the eight sections. Extra fields and free-form diagnoses are rejected. This approach checks a limited vocabulary of findings. It cannot verify the truth of arbitrary prose or the accuracy of the original sensors.
+- Validation precedes file creation. The writer stages the complete text in the output directory, then creates a hard link with a unique run filename. Unsupported filesystems and failed writes return an error. A collision or repeat save cannot overwrite an existing report. Use a fresh writer per investigation and keep output paths private.
+
 The Markdown report contains an executive summary, data quality, anomalous sequences, operating context, incident classification, supporting evidence, limitations and recommended follow-up. For every significant finding provide the motor, UTC range, measured values and units, event IDs, applicable policy, log IDs or missing context, and a defensible disposition.
 
 A complete run accounts for every motor and every candidate, even if a candidate remains unresolved. Stop once a single validated report is saved. Bound retries and total calls at session start. Stop with a clear incomplete status on budget exhaustion, unrecoverable input failure or failed save. A human assesses whether the interpretation follows from the facts.
@@ -106,7 +124,7 @@ A complete run accounts for every motor and every candidate, even if a candidate
 | Location | Role | State |
 |---|---|---|
 | `README.md`, `PROJECT_ROADMAP.md`, `AGENTS.md`, `docs/` | Navigation, scope, handoff and review | Planning baseline |
-| `sensor_agent/` | ADK entry point, M3 lookup and M4 input, quality, sequence and context checks | Demo verified in ADK Web and M4 checked offline |
-| `tests/` | Deterministic unit tests | M3 demo, M4 input, quality, sequence and context checks covered |
+| `sensor_agent/` | ADK entry point, M3 lookup and M4 analysis and report generation | Demo verified in ADK Web and M4 checked offline |
+| `tests/` | Deterministic unit tests | M3 demo, M4 analysis and report generation covered |
 | `examples/` | [Synthetic P0 policy](../examples/monitoring-policy.json) | Policy, M3 demo and Q04 walkthrough available |
 | `agent_inputs/`, `runs/`, `reviewer/` | Local batches, traces, reports and private evaluation | Excluded from version control |
