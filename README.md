@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status · M4 in progress.** The [offline loader](sensor_agent/batch.py) validates both synthetic sources and preserves receipt order. The [live demo](docs/testing.md#tool-call-check) still uses the fixed M3 example. The [quality checker](sensor_agent/quality.py) runs offline. Sequence detection comes next.
+**Status · M4 in progress.** The [offline loader](sensor_agent/batch.py) validates both synthetic sources and preserves receipt order. The [live demo](docs/testing.md#tool-call-check) still uses the fixed M3 example. The [quality checker](sensor_agent/quality.py) and [sequence detector](sensor_agent/anomalies.py) run offline. Operating context comes next.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 
@@ -72,6 +72,16 @@ exit()
 ```
 
 Both E002 receipts represent the same reading at 10:00:10 UTC. Their receipt times differ by one second. The next usable reading is at 10:00:30. This 20-second gap leaves 10:00:20 unobserved, even though the number of receipts equals the number of expected slots. See the [regression test](tests/test_quality.py).
+
+### Trace a sustained sequence
+
+Run the [seven-reading exercise](examples/anomaly_walkthrough.py) from the repository root with the virtual environment active.
+
+```powershell
+python -i -m examples.anomaly_walkthrough
+```
+
+Look at `report["windows"][0]`. The first elevated reading occurs at 10 s. At 30 s, the third consecutive reading confirms persistence. The peak is 6.2 mm/s RMS at 40 s. The last elevated reading occurs at 50 s, giving five readings over four ten-second intervals. The low reading at 60 s closes the run. Type `exit()` to return to PowerShell.
 
 ## Target workflow
 

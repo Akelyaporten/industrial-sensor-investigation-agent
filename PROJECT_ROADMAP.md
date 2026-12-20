@@ -6,17 +6,17 @@ This is the project's source of truth for scope, progress and the next engineeri
 
 | Field | Current value |
 |---|---|
-| Last reviewed | 2026-12-15 |
+| Last reviewed | 2026-12-20 |
 | Current stage | **M4 — Deterministic analysis · in progress** |
-| Last completed work | M4 per-motor quality checks · [11 quality tests](tests/test_quality.py) passed, including a duplicate masking a gap. |
+| Last completed work | M4 sequence detection · [D01–D04 and six additional tests](tests/test_anomalies.py) passed. |
 | Verified outside the repository | Synthetic input checks and the local connectivity test. See [evidence limits](docs/testing.md#evidence-record). |
-| Implementation | ADK demo plus [loader](sensor_agent/batch.py) and [quality checker](sensor_agent/quality.py) on `feature/telemetry-quality`. M4 runs offline. |
+| Implementation | ADK demo plus [loader](sensor_agent/batch.py), [quality checker](sensor_agent/quality.py) and [sequence detector](sensor_agent/anomalies.py) on `feature/telemetry-quality`. M4 runs offline. |
 | Investigation history | 0 full runs. No agent findings or comparison results yet. |
 | Working budget | 160 minutes planned for M4–M9, plus reserve. Actual time spent has not been measured. |
 | Selected scope | Learning exercise on synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
 | Open decisions | The separate Windows development environment still needs its exact Python and Google Gen AI SDK versions recorded. |
-| Next action | Use Q04 for D03. Verify that elevated samples at 0, 10 and 30 seconds form runs of two and one. |
-| Next deliverable | M4 · Detect contiguous elevated sequences, report peak and supporting IDs, then test D01–D04. |
+| Next action | C01 · Test a mode change exactly at a sample time. The interval beginning at the boundary must supply the mode. |
+| Next deliverable | M4 · Match operating intervals by motor and sample time. Return log IDs, uncovered samples and ambiguous coverage. |
 
 ## Objective and finish line
 
@@ -90,7 +90,7 @@ The [P0 policy](docs/monitoring-policy.md) includes five worked examples. Three 
 
 - [x] Load and validate the two JSON sources. Preserve record IDs and original receipt order.
 - [x] Check duplicates, delays, arrival inversions and missing slots independently for each motor.
-- [ ] Build event-time sequences, split gaps, identify threshold crossings and return peak values with supporting IDs.
+- [x] Build event-time sequences, split gaps, identify threshold crossings and return peak values with supporting IDs.
 - [ ] Match operating intervals and return missing or ambiguous coverage explicitly.
 - [ ] Implement report validation and safe, versioned output. Exercise calculations independently of the LLM.
 
@@ -153,5 +153,6 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 | 2026-12-15 | M3 · Entry point | Reviewed the published ADK configuration and verified [tool registration](tests/test_agent.py). Six offline tests passed in a fresh environment. | No full investigation yet. | Validate both input files on the M4 branch. |
 | 2026-12-15 | M4 · Input validation | [Batch loading](docs/architecture.md#input-contract) passed eight new tests. The complete suite passed 14 tests. | Duplicate and timing analysis still pending. No time measurement or scope change. | Start with Q04, a duplicate masking a gap. |
 | 2026-12-15 | M4 · Quality | Operator confirmed the original 14 tests on Windows. The expanded offline suite passed 25 tests. [Q04 walkthrough](examples/quality_walkthrough.py) shows four receipts and three usable slots. | Persistence and context pending. No timing recorded. | Check D03 against the same example. |
+| 2026-12-20 | M4 · Sequence detection | All 35 offline tests passed. [Five-reading exercise](examples/anomaly_walkthrough.py) starts at 10 s and meets persistence at 30 s. Q04 splits into two readings and one. | No model run or time measurement. Operating context and report validation pending. | Test the C01 operating mode boundary. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.
