@@ -2,7 +2,7 @@
 
 [Roadmap](../PROJECT_ROADMAP.md) · [Verification matrix](testing.md#verification-matrix)
 
-**Design status.** Input loading, quality checks and sequence detection work offline. ADK registration of the investigation tools is planned for M5. The M3 [sample lookup](../sensor_agent/telemetry.py) is a teaching tool for one fixed demo file. It does not implement the four investigation contracts below.
+**Design status.** Input loading, quality checks, sequence detection and operating context lookup work offline. ADK registration of the investigation tools is planned for M5. The M3 [sample lookup](../sensor_agent/telemetry.py) is a teaching tool for one fixed demo file. It does not implement the four investigation contracts below.
 
 ## Scope and trust boundaries
 
@@ -67,6 +67,14 @@ The [Q04 example](../examples/quality_walkthrough.py) shows the original receipt
 
 Each window includes supporting IDs, first and last elevated sample times, span, count, peak and persistence. A tie uses the earliest peak. The third elevated sample supplies `confirmed_at` in measurement time, even when a delayed receipt restores continuity. Short observations have a null confirmation time. A gap or low reading ends the current window. The final window closes at the end of the batch. The measured span gives no information about vibration between samples.
 
+### M4 operating context
+
+Pass a detector window’s `start_time` and `last_sample_time` to [OperatingContext](../sensor_agent/context.py). The query includes both endpoints so it can also cover a single observation. Each log interval includes its start and excludes its end. At a shared boundary only the new interval applies. Compare the measurement timestamp to intervals for the requested motor, even if the reading arrived later.
+
+A successful lookup returns one row per usable reading. Check `complete` before using its modes. Missing coverage, an unknown mode, overlapping log entries or an unavailable log leave the affected mode unresolved. The result retains matching log IDs and their original intervals for review. A request spanning a missing or unresolved measurement fails with `INCOMPLETE_SEQUENCE` and lists unusable times. Ask for each detected window separately.
+
+The [transition example](../examples/context_walkthrough.py) shows STARTUP and RUNNING within one window. The lookup supplies evidence. The policy governs the eventual report disposition.
+
 ## Tool contracts
 
 | Planned Python function | Responsibilities | Required result |
@@ -98,7 +106,7 @@ A complete run accounts for every motor and every candidate, even if a candidate
 | Location | Role | State |
 |---|---|---|
 | `README.md`, `PROJECT_ROADMAP.md`, `AGENTS.md`, `docs/` | Navigation, scope, handoff and review | Planning baseline |
-| `sensor_agent/` | ADK entry point, M3 lookup and M4 input, quality and sequence checks | Demo verified in ADK Web and M4 checked offline |
-| `tests/` | Deterministic unit tests | M3 demo, M4 input, quality and sequence checks covered |
+| `sensor_agent/` | ADK entry point, M3 lookup and M4 input, quality, sequence and context checks | Demo verified in ADK Web and M4 checked offline |
+| `tests/` | Deterministic unit tests | M3 demo, M4 input, quality, sequence and context checks covered |
 | `examples/` | [Synthetic P0 policy](../examples/monitoring-policy.json) | Policy, M3 demo and Q04 walkthrough available |
 | `agent_inputs/`, `runs/`, `reviewer/` | Local batches, traces, reports and private evaluation | Excluded from version control |

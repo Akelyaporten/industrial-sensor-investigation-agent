@@ -69,8 +69,10 @@ def _text(row: dict, key: str) -> str:
     return value
 
 
-def _utc(row: dict, key: str) -> datetime:
-    value = _text(row, key)
+def parse_utc(value: str, key: str) -> datetime:
+    """Apply the same timestamp contract to batch rows and context requests."""
+    if not isinstance(value, str):
+        raise InputError(f"Invalid UTC timestamp for {key}")
     # Require explicit UTC and avoid silently truncating sub-microsecond data.
     if re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|\+00:00)", value):
         try:
@@ -81,8 +83,8 @@ def _utc(row: dict, key: str) -> datetime:
 
 
 def _window(row: dict) -> tuple[datetime, datetime]:
-    start = _utc(row, "start")
-    end = _utc(row, "end_exclusive")
+    start = parse_utc(row.get("start"), "start")
+    end = parse_utc(row.get("end_exclusive"), "end_exclusive")
     if end <= start:
         raise InputError("end_exclusive must follow start")
     return start, end
@@ -131,8 +133,8 @@ def load_batch(directory: Path) -> Batch:
         try:
             event_id = _text(row, "event_id")
             motor = _motor(row, motors)
-            when = _utc(row, "event_time")
-            received = _utc(row, "received_at")
+            when = parse_utc(row.get("event_time"), "event_time")
+            received = parse_utc(row.get("received_at"), "received_at")
             if not start <= when < end or (when - start) % P0_STEP:
                 raise InputError("event_time outside the batch or off grid")
             value = row.get("vibration_rms_mm_s")

@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status · M4 in progress.** The [offline loader](sensor_agent/batch.py) validates both synthetic sources and preserves receipt order. The [live demo](docs/testing.md#tool-call-check) still uses the fixed M3 example. The [quality checker](sensor_agent/quality.py) and [sequence detector](sensor_agent/anomalies.py) run offline. Operating context comes next.
+**Status · M4 in progress.** The [offline loader](sensor_agent/batch.py) validates both synthetic sources and preserves receipt order. The [live demo](docs/testing.md#tool-call-check) still uses the fixed M3 example. The [quality checker](sensor_agent/quality.py), [sequence detector](sensor_agent/anomalies.py) and [operating context lookup](sensor_agent/context.py) run offline. Report validation and storage come next.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 
@@ -82,6 +82,16 @@ python -i -m examples.anomaly_walkthrough
 ```
 
 Look at `report["windows"][0]`. The first elevated reading occurs at 10 s. At 30 s, the third consecutive reading confirms persistence. The peak is 6.2 mm/s RMS at 40 s. The last elevated reading occurs at 50 s, giving five readings over four ten-second intervals. The low reading at 60 s closes the run. Type `exit()` to return to PowerShell.
+
+### Trace a change of operating mode
+
+The [context exercise](examples/context_walkthrough.py) adds two synthetic log entries to the previous example. Run it from the repository root.
+
+```powershell
+python -i -m examples.context_walkthrough
+```
+
+STARTUP ends at 30 s and RUNNING begins at 30 s. Inspect `context["samples"][2]` to see which log covers the reading at that instant. The detector still returns a single five-reading sequence. Its first two readings belong to STARTUP and its last three to RUNNING. Under [P0](docs/monitoring-policy.md#choose-a-disposition), this calls for a transition review. Type `exit()` when finished.
 
 ## Target workflow
 
