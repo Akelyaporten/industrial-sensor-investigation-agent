@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status · M5 in progress.** [One ADK agent](sensor_agent/agent.py) exposes the four investigation tools on a small synthetic example. The [offline Runner tests](tests/test_agent.py) use scripted model responses. The first live practice attempt stopped in round one. A successful live demonstration and both full investigations remain open.
+**Status · M5 practice passed.** [One ADK agent](sensor_agent/agent.py) used all four tools and saved a validated synthetic report in [live practice](docs/testing.md#evidence-record). The Web app still loads only the public demo. Both full investigations remain open.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 

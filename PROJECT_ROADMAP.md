@@ -7,16 +7,16 @@ This is the project's source of truth for scope, progress and the next engineeri
 | Field | Current value |
 |---|---|
 | Last reviewed | 2026-12-21 |
-| Current stage | **M5 — Agent integration · in progress** |
-| Last completed work | M5 · Added model failure diagnostics. [70 tests passed](docs/testing.md#evidence-record), including 13 scripted Runner tests. |
-| Verified outside the repository | Synthetic input checks and the local connectivity test. See [evidence limits](docs/testing.md#evidence-record). |
+| Current stage | **M6 — Prepare the first full investigation** |
+| Last completed work | M5 · Live practice passed. The save receipt matched the reviewed report. [70 offline tests passed](docs/testing.md#evidence-record). |
+| Verified outside the repository | Synthetic input checks, local connectivity and the operator’s ADK Web practice run. See [evidence limits](docs/testing.md#evidence-record). |
 | Implementation | [Goal-driven ADK agent](sensor_agent/agent.py) on `feature/agent-integration` using [public practice data](examples/integration-demo/measurements.json). M4 is merged into main. |
-| Investigation history | 0 full runs. No agent findings or comparison results yet. |
+| Investigation history | One incomplete practice attempt and one successful practice run. 0 of 2 full investigations completed. |
 | Working budget | 160 minutes planned for M4–M9, plus reserve. Actual time spent has not been measured. |
 | Selected scope | Learning exercise on synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
 | Open decisions | The separate Windows development environment still needs its exact Python and Google Gen AI SDK versions recorded. |
-| Next action | Restart ADK and repeat the [live practice check](docs/testing.md#live-practice-check) in a fresh session with the same operator request. Capture the status if it fails. |
-| Next deliverable | M5 · Inspect actual Gemini tool choices, the save receipt and the matching practice report. |
+| Next action | Prepare an explicit full-batch configuration for the two approved input files and a separate private output directory. The Web entry point still loads the practice batch. |
+| Next deliverable | M6 · Freeze the inputs, policy, model and code version. Preserve report A and its ordered ADK events privately. |
 
 ## Objective and finish line
 
@@ -45,7 +45,7 @@ The first investigation uses vibration alone and a fixed threshold. This learnin
 | M2 · Development environment | 35 min | M1 | Successful local start and model response | Connectivity passed |
 | M3 · One tool call | 20 min | M2 | Observable function call with checked response | Complete for the local demo |
 | M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | Complete offline |
-| M5 · Agent integration | 30 min | M3, M4 | Small end-to-end smoke test | Offline verified, first live attempt incomplete |
+| M5 · Agent integration | 30 min | M3, M4 | Small end-to-end smoke test | Passed on the public practice batch |
 | M6 · Investigation 1 | 15 min | M5 | Report A and observable events | Planned |
 | M7 · Diagnosis | 20 min | M6 | Evidence-backed change decision | Planned |
 | M8 · Investigation 2 | 20 min | M7 | Report B and comparison | Planned |
@@ -99,10 +99,10 @@ The [P0 policy](docs/monitoring-policy.md) includes five worked examples. Three 
 ## M5 · Integrate one investigation agent
 
 - [x] Register the four [tool contracts](docs/architecture.md#tool-contracts) with one agent.
-- [ ] Define the goal, permitted sources, output location, review standard and observable work log in the operator's own words.
+- [x] Define the goal, permitted sources, output location, review standard and observable work log in the operator's own words. The practice request used the configured destination.
 - [x] Enforce the approved policy in Python. Require explicit evidence or an unresolved finding for every candidate.
 - [x] Verify that a missing field, a failed lookup and a rejected report cannot produce silent success in the scripted ADK Runner.
-- [ ] Run the small example with Gemini in ADK Web. Inspect the actual tool responses and saved Markdown.
+- [x] Run the small example with Gemini in ADK Web. Review the [visible tool events and saved Markdown](docs/testing.md#evidence-record). Individual argument and response panels remained collapsed.
 
 **Exit.** The agent can produce one validated report from a small example and can stop cleanly when required evidence is unavailable.
 
@@ -131,11 +131,11 @@ Start significant changes on a focused branch such as `feature/telemetry-quality
 
 | Decision | State | Reason | Revisit when |
 |---|---|---|---|
-| D01 · One agent, four tools | Registered for practice | A single operator needs an auditable investigation | Independent roles would improve a measured failure |
+| D01 · One agent, four tools | Verified in live practice | A single operator needs an auditable investigation | Independent roles would improve a measured failure |
 | D02 · Python owns measurements and policy checks | Design direction | Identical data and rules must reproduce the same intervals | Calculation requirements change |
 | D03 · Vibration with threshold persistence | Selected for practice | Matches the initial example and fits the time budget | Evaluate after two full runs |
 | D04 · Keep reference answers private | Design direction | Independent evaluation requires separation | Review process changes |
-| D05 · Goal-driven execution | Selected 2026-12-21 | Observe how Gemini chooses evidence and recovers from rejected attempts. Python validates the proposed findings and bounds calls. | Review actual traces after the practice exercise |
+| D05 · Goal-driven execution | Selected 2026-12-21 | Observe how Gemini chooses evidence and recovers from rejected attempts. Python validates the proposed findings and bounds calls. | Reassess after the full batch for missed evidence or unnecessary calls |
 
 ## Handoff after each session
 
@@ -160,5 +160,6 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 | 2026-12-20 | M4 · Complete offline | [Report walkthrough](examples/report_walkthrough.py) rejected S999, saved a validated draft and refused a repeat save. 58 tests passed. | Structured JSON findings only. No full investigation or time measurement. | Bind all four tools in M5 and verify isolation between runs. |
 | 2026-12-21 | M5 · Integration | [Four tools](docs/architecture.md#tool-contracts) registered and tested with scripted model responses. Verified ADK Web app loading and session creation. | No live M5 call or time measurement. Check Windows output support. | Write the practice request and inspect the first live tool trajectory. |
 | 2026-12-21 | M5 · Diagnostics | First practice attempt stopped in model round one with no validated report. Added [safe diagnostics](sensor_agent/diagnostics.py) and verified simulated failures through ADK. | Original cause unknown. No time measurement or successful live investigation. | Repeat the same request in a new session and check the status or receipt. |
+| 2026-12-21 | M5 · Practice passed | All four tools appeared in [the successful run](docs/testing.md#evidence-record). Independent calculations matched the report and the receipt identified the same run. | The original failure remains unexplained. No full investigation or time measurement. | Prepare the private batch configuration and record versions before M6. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.

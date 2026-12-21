@@ -35,7 +35,7 @@ The agent can choose the order of permitted lookups. A report validator checks c
 
 [build_agent](../sensor_agent/agent.py) binds one immutable batch to the quality checker, anomaly detector, operating log lookup and report writer. The Web entry point selects only `examples/integration-demo/`. A separate operator message defines the actual task. A policy instruction describes the allowed decisions and report format. No function accepts an input or output path from the model.
 
-- **Goal-driven execution.** The model chooses which lookup to make and in what order. The writer recomputes findings. A valid report proves coverage of its contents. Use Events to verify the sequence of calls that led to it.
+- **Goal-driven execution.** The model chooses which lookup to make and in what order. The writer recomputes findings. A valid report proves coverage of its contents. Use Events to verify the sequence of calls that led to it. Quality and detection can share a model round because [the detector](../sensor_agent/anomalies.py) obtains usable samples from its own quality checker. A grouped request does not establish execution order within the group.
 - **Session isolation.** ADK injects the tool context. The writer derives an opaque UUID from the app, user and session identifiers. Attempts in the same session target one exclusive filename under `runs/adk-practice/`. Different sessions get independent files. Direct Python walkthroughs still use a random UUID.
 - **Bounded work.** Session state tracks up to 12 model rounds and 16 tool calls including retries. A group that would exceed the tool budget is refused as a whole. A successful write records the receipt and stops further model requests. An attempt that ends without a receipt produces an incomplete status. Review the final tool response and the saved file.
 - **Model diagnostics.** The round counter increments before the model request. The error callback handles SDK exceptions. The response callback also checks ADK error codes and preserves an already sanitized reply. [Diagnostics](../sensor_agent/diagnostics.py) select known statuses, HTTP codes and numeric retry delays. Only explicit provider wording triggers the high-demand hint. Raw error bodies stay out of the operator reply. Keep local traces private. This change adds no retry loop.
@@ -136,7 +136,7 @@ A complete run accounts for every motor and every candidate, even if a candidate
 | Location | Role | State |
 |---|---|---|
 | `README.md`, `PROJECT_ROADMAP.md`, `AGENTS.md`, `docs/` | Navigation, scope, handoff and review | Planning baseline |
-| `sensor_agent/` | ADK entry point, M4 analysis and report generation, M5 registration | M5 app loaded, live retry pending |
+| `sensor_agent/` | ADK entry point, M4 analysis and report generation, M5 registration | All four tools observed in live practice |
 | `tests/` | Deterministic unit tests | M3 lookup, M4 analysis and M5 scripted Runner covered |
 | `examples/` | [Synthetic P0 policy](../examples/monitoring-policy.json) | Policy, walkthroughs and M5 practice batch available |
 | `agent_inputs/`, `runs/`, `reviewer/` | Local batches, traces, reports and private evaluation | Excluded from version control |
