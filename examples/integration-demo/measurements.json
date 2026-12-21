@@ -1,0 +1,60 @@
+{
+  "synthetic": true,
+  "start": "2026-01-01T00:00:00Z",
+  "end_exclusive": "2026-01-01T00:01:10Z",
+  "interval_seconds": 10,
+  "motors": [
+    "M01"
+  ],
+  "events": [
+    {
+      "event_id": "S0",
+      "motor_id": "M01",
+      "event_time": "2026-01-01T00:00:00Z",
+      "received_at": "2026-01-01T00:00:01Z",
+      "vibration_rms_mm_s": 2.1
+    },
+    {
+      "event_id": "S1",
+      "motor_id": "M01",
+      "event_time": "2026-01-01T00:00:10Z",
+      "received_at": "2026-01-01T00:00:11Z",
+      "vibration_rms_mm_s": 5.1
+    },
+    {
+      "event_id": "S2",
+      "motor_id": "M01",
+      "event_time": "2026-01-01T00:00:20Z",
+      "received_at": "2026-01-01T00:00:21Z",
+      "vibration_rms_mm_s": 5.4
+    },
+    {
+      "event_id": "S3",
+      "motor_id": "M01",
+      "event_time": "2026-01-01T00:00:30Z",
+      "received_at": "2026-01-01T00:00:31Z",
+      "vibration_rms_mm_s": 5.8
+    },
+    {
+      "event_id": "S4",
+      "motor_id": "M01",
+      "event_time": "2026-01-01T00:00:40Z",
+      "received_at": "2026-01-01T00:00:41Z",
+      "vibration_rms_mm_s": 6.2
+    },
+    {
+      "event_id": "S5",
+      "motor_id": "M01",
+      "event_time": "2026-01-01T00:00:50Z",
+      "received_at": "2026-01-01T00:00:51Z",
+      "vibration_rms_mm_s": 5.7
+    },
+    {
+      "event_id": "S6",
+      "motor_id": "M01",
+      "event_time": "2026-01-01T00:01:00Z",
+      "received_at": "2026-01-01T00:01:01Z",
+      "vibration_rms_mm_s": 2.3
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from .anomalies import AnomalyDetector, P0_MIN_SAMPLES, P0_THRESHOLD
 from .batch import Batch
@@ -146,10 +146,10 @@ def _render(batch: Batch, draft: dict, run_id: str) -> str:
 class ReportWriter:
     """One operator-selected directory and one immutable output per run."""
 
-    def __init__(self, batch: Batch, directory: Path):
+    def __init__(self, batch: Batch, directory: Path, *, run_id: UUID | None = None):
         self._batch = batch
         self._directory = directory.resolve()
-        self._run_id = uuid4().hex
+        self._run_id = (run_id or uuid4()).hex
         self._saved = False
 
     def save_investigation_report(self, report: str) -> dict:

@@ -1,0 +1,19 @@
+{
+  "synthetic": true,
+  "intervals": [
+    {
+      "log_id": "L1",
+      "motor_id": "M01",
+      "start": "2026-01-01T00:00:00Z",
+      "end_exclusive": "2026-01-01T00:00:30Z",
+      "mode": "STARTUP"
+    },
+    {
+      "log_id": "L2",
+      "motor_id": "M01",
+      "start": "2026-01-01T00:00:30Z",
+      "end_exclusive": "2026-01-01T00:01:10Z",
+      "mode": "RUNNING"
+    }
+  ]
+}

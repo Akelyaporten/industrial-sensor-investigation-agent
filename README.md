@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status · M4 verified offline.** The [offline loader](sensor_agent/batch.py) validates both synthetic sources and preserves receipt order. The [live demo](docs/testing.md#tool-call-check) still uses the fixed M3 example. The [quality checker](sensor_agent/quality.py), [sequence detector](sensor_agent/anomalies.py) and [operating context lookup](sensor_agent/context.py) run offline. The [report writer](sensor_agent/reports.py) checks structured findings and saves Markdown. ADK integration of the four investigation tools comes next.
+**Status · M5 in progress.** [One ADK agent](sensor_agent/agent.py) exposes the four investigation tools on a small synthetic example. The [offline Runner tests](tests/test_agent.py) use scripted model responses. A live Gemini exercise and both full investigations remain open.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 
@@ -29,19 +29,30 @@ python -m venv .venv
 git check-ignore -v sensor_agent/.env
 ```
 
-The tests import the actual agent and call the Python lookup locally. They do not require an API key. For the live demo, set `GOOGLE_API_KEY` in the ignored `sensor_agent/.env` file using a local editor. Keep the key and ADK session data private.
+The 67 offline tests need no API key. To run only the ADK integration checks, use `python -m unittest discover -s tests -p test_agent.py -v` in the active environment.
+
+## M5 · Goal-driven practice in ADK Web
+
+The practice agent reads the public [measurements](examples/integration-demo/measurements.json) and [operating log](examples/integration-demo/operating_log.json) once at startup. It uses [P0](examples/monitoring-policy.json) and offers four tools. Gemini chooses the lookup order. Live requests send the operator message and tool results to the configured model. Keep the exercise synthetic.
+
+Stop an earlier ADK server before restarting. For the live demo, set `GOOGLE_API_KEY` in the ignored `sensor_agent/.env` file using a local editor. Keep the key and ADK session data private.
 
 ```powershell
-.\.venv\Scripts\adk.exe web --port 8000
+.\.venv\Scripts\adk.exe web --host 127.0.0.1 --port 8000 sensor_agent
 ```
 
-Open [the local UI](http://localhost:8000), select `sensor_agent` and start a fresh session.
+Open [the local UI](http://127.0.0.1:8000), select `sensor_agent`, and start a **new session**. The app expects an investigation task. A plain chat answer without a save receipt leaves the investigation incomplete.
 
-## M3 · Verify the read-only tool
+1. Write your own request. State what decision M01 needs, which demo files and policy to use, which sources to exclude, and which report sections and evidence you will accept. Specify the [report contract](docs/architecture.md#report-contract-and-stop-conditions) and the configured destination `runs/adk-practice/`. Ask for an observable record of calls, results and uncertainties. Leave the lookup order open.
+2. Inspect **Events**. Record the actual call order, the evidence returned and any correction. Check the arguments of `get_operating_context` against the detector’s first and last sample times.
+3. Confirm `save_investigation_report` returned success. Match its filename to the Markdown file in `runs/adk-practice/` and inspect the report. Keep your prompt, traces and report private. This practice run is separate from the two full investigations.
+4. If incomplete, inspect the first failed call. A rejected draft can be corrected within the session budget of 12 model requests and 16 total tool calls. A successful save closes that session for new work. Start a fresh session to repeat the exercise.
 
-The [agent](sensor_agent/agent.py) registers `get_motor_samples` in its tools list. The [lookup](sensor_agent/telemetry.py) accepts a motor ID and reads a fixed [three-row demo](examples/tool-demo.json). Its input cannot select a different file.
+**Review after the run.** Check [the expected evidence and troubleshooting notes](docs/testing.md#live-practice-check). The output filesystem must support hard links.
 
-Ask for the event IDs and readings for M01, then request M99 in a separate session. In **Events**, compare the function name, motor ID, result and final message against [the test record](docs/testing.md#tool-call-check). An unknown motor must produce an explicit error without any readings.
+## M3 · Historical lookup demo
+
+The [read-only lookup](sensor_agent/telemetry.py) and [three-row demo](examples/tool-demo.json) remain available for the original [M01 and M99 tests](docs/testing.md#tool-call-check). M5 replaces the demo registration with the four investigation tools.
 
 ## M4 · Check the input loader offline
 

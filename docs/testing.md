@@ -19,6 +19,7 @@
 | 2026-12-20 | M4 · [Sequence tests](../tests/test_anomalies.py) | All 35 offline tests passed. D01–D04 cover the inclusive threshold, persistence, split runs and independent motors. Further checks cover the exercise, conflicts, late data, missing evidence and policy validation. | Operating context, report validation and live agent integration pending. |
 | 2026-12-20 | M4 · [Operating context](../tests/test_context.py) | All 45 offline tests passed. C01 assigns the boundary sample to the new mode. Checked every detected window against the separate synthetic log by event and log ID. | Coverage errors tested in Python. Agent interpretation and report evidence checks remain pending. |
 | 2026-12-20 | M4 · [13 report tests](../tests/test_reports.py) | All 58 offline tests passed. Rejected invented IDs, unsupported diagnoses, incomplete drafts and incorrect dispositions. Verified coverage gaps, write failure, retry and overwrite protection. Also checked a temporary multi-motor report for event coverage. | Python review environment only. The operator’s Windows filesystem and live ADK behavior for the four investigation tools remain unverified. |
+| 2026-12-21 | M5 · [ADK integration](../tests/test_agent.py) with google-adk 2.16.1 | All 67 tests passed, including 10 scripted Runner tests. Two lookup orders worked, an invented ID was rejected and corrected, and two sessions saved distinct reports. The local Web server discovered the agent, returned app information and created a test session. | No Gemini call or Windows Web run in this check. The original M3 registration test has been replaced by the four-tool schema test. |
 
 **Full sensor investigations completed: 0.** The verification matrix below lists planned acceptance criteria. Add observed results and evidence only after performing a test. Keep answer keys, raw traces, full prompts and private operator notes out of the public tree.
 
@@ -30,6 +31,20 @@
 | M99 | UNKNOWN_MOTOR with no readings | Verified. The function response showed status error, code UNKNOWN_MOTOR and motor_id M99 with no samples. The final reply communicated that no readings were available. |
 
 The model must call the tool for both cases and report the returned evidence accurately. A correct-looking answer without a corresponding tool call is insufficient. Neither example counts as an investigation.
+
+## Live practice check
+
+Use [the Web exercise](../README.md) and preserve the original instructions locally. Compare the output against the following only after running the agent.
+
+| Check | Expected observation |
+|---|---|
+| Tool availability | One agent with quality, detection, context and save functions. If only `get_motor_samples` appears, check the branch, restart the server and create a new session. |
+| Evidence | Seven usable M01 samples. One five-reading window from 00:00:10 through 00:00:50 UTC. The third reading confirms persistence at 00:00:30. S4 peaks at 6.2 mm/s RMS. |
+| Operating context | L1 covers S1 and S2. L2 covers S3, S4 and S5. Expect a transition review. |
+| Receipt | A successful save event and one matching Markdown file in the practice directory. No unsupported physical diagnosis. |
+| Trajectory | Note the actual order and one consequence of a lookup, a rejection or an omission. Record any differences from the evidence above. |
+
+The offline suite substitutes scripted responses for Gemini and uses temporary output directories. It covers C02 and missing coverage in C03, mismatched parameters, missing fields, unknown motors, invented IDs, tool exceptions, a simulated timeout, a denied write, session isolation and both call limits. During development a generic incomplete response masked the simulated timeout. The final callback now preserves the specific model failure. Live quota behavior, tool choices and Windows storage remain unverified.
 
 ## Verification matrix
 

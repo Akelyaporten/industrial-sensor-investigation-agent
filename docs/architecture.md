@@ -2,7 +2,7 @@
 
 [Roadmap](../PROJECT_ROADMAP.md) · [Verification matrix](testing.md#verification-matrix)
 
-**Design status.** Input loading, quality checks, sequence detection, operating context lookup and report generation work offline. ADK registration of the investigation tools is planned for M5. The M3 [sample lookup](../sensor_agent/telemetry.py) is a teaching tool for one fixed demo file. It does not implement the four investigation contracts below.
+**Design status.** Input loading, quality checks, sequence detection, operating context lookup and report generation work offline. One ADK agent now registers the four tools for the M5 practice batch. The M3 [sample lookup](../sensor_agent/telemetry.py) is a teaching tool for one fixed demo file. It does not implement the four investigation contracts below.
 
 ## Scope and trust boundaries
 
@@ -30,6 +30,17 @@ flowchart TD
 ```
 
 The agent can choose the order of permitted lookups. A report validator checks coverage regardless of tool order. Read-only tools operate on the same batch and approved policy throughout a run.
+
+## M5 session and tool boundaries
+
+[build_agent](../sensor_agent/agent.py) binds one immutable batch to the quality checker, anomaly detector, operating log lookup and report writer. The Web entry point selects only `examples/integration-demo/`. A separate operator message defines the actual task. A policy instruction describes the allowed decisions and report format. No function accepts an input or output path from the model.
+
+- **Goal-driven execution.** The model chooses which lookup to make and in what order. The writer recomputes findings. A valid report proves coverage of its contents. Use Events to verify the sequence of calls that led to it.
+- **Session isolation.** ADK injects the tool context. The writer derives an opaque UUID from the app, user and session identifiers. Attempts in the same session target one exclusive filename under `runs/adk-practice/`. Different sessions get independent files. Direct Python walkthroughs still use a random UUID.
+- **Bounded work.** Session state tracks up to 12 model rounds and 16 tool calls including retries. A group that would exceed the tool budget is refused as a whole. A successful write records the receipt and stops further model requests. An attempt that ends without a receipt produces an incomplete status. Review the final tool response and the saved file.
+- **Failure handling.** Invalid tool inputs and rejected reports can be corrected within budget. A model failure or budget exhaustion leaves the task incomplete. A missing measurement source stops setup. A missing operating log preserves numerical evidence and forces uncertainty for persistent findings.
+
+The application restricts the registered capabilities. The development server is intended for local use. Keep the evaluation inputs, run traces and credentials outside the public tree.
 
 ## Input contract
 
@@ -77,7 +88,7 @@ The [transition example](../examples/context_walkthrough.py) shows STARTUP and R
 
 ## Tool contracts
 
-| Planned Python function | Responsibilities | Required result |
+| Registered Python function | Responsibilities | Required result |
 |---|---|---|
 | `check_data_quality(motor_id)` | Compare receipt order with event order. Check identity, expected slots, latency and conflicts. | Received, unique and expected counts, missing slots, duplicate IDs, delays, conflicts and out-of-order IDs |
 | `detect_anomalies(motor_id, threshold, min_samples)` | Validate arguments against the frozen policy and calculate contiguous elevated windows on canonical samples. | Policy ID, start and last sample, count, peak and units, event IDs and persistence result for each window |
@@ -124,7 +135,7 @@ A complete run accounts for every motor and every candidate, even if a candidate
 | Location | Role | State |
 |---|---|---|
 | `README.md`, `PROJECT_ROADMAP.md`, `AGENTS.md`, `docs/` | Navigation, scope, handoff and review | Planning baseline |
-| `sensor_agent/` | ADK entry point, M3 lookup and M4 analysis and report generation | Demo verified in ADK Web and M4 checked offline |
-| `tests/` | Deterministic unit tests | M3 demo, M4 analysis and report generation covered |
-| `examples/` | [Synthetic P0 policy](../examples/monitoring-policy.json) | Policy, M3 demo and Q04 walkthrough available |
+| `sensor_agent/` | ADK entry point, M4 analysis and report generation, M5 registration | M5 app loaded locally, live model exercise pending |
+| `tests/` | Deterministic unit tests | M3 lookup, M4 analysis and M5 scripted Runner covered |
+| `examples/` | [Synthetic P0 policy](../examples/monitoring-policy.json) | Policy, walkthroughs and M5 practice batch available |
 | `agent_inputs/`, `runs/`, `reviewer/` | Local batches, traces, reports and private evaluation | Excluded from version control |

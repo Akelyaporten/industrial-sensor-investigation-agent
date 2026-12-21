@@ -1,18 +1,137 @@
-from google.adk.agents.llm_agent import Agent
-from .telemetry import get_motor_samples
+"""One goal-driven ADK agent. Only the public M5 exercise is loaded by default."""
 
-root_agent = Agent(
-    model='gemini-3.8-flash',
-    name='root_agent',
-    description='A helpful assistant for user questions.',
-    instruction="""
-    You are an industrial sensor investigation agent.
+import json
+from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
 
-    When asked about motor measurements, always use the
-    get_motor_samples tool to retrieve the actual data.
+from google.adk.agents import Agent
+from google.adk.models.llm_response import LlmResponse
+from google.adk.tools import ToolContext
+from google.genai import types
 
-    Never invent measurements.
-    If the tool returns an error, explain the error.
-    """,
-    tools=[get_motor_samples],
-)
+from .anomalies import AnomalyDetector
+from .batch import Batch, load_batch
+from .context import OperatingContext
+from .quality import QualityChecker
+from .reports import ReportWriter
+
+ROOT = Path(__file__).resolve().parents[1]
+DEMO = ROOT / "examples" / "integration-demo"
+OUTPUT = ROOT / "runs" / "adk-practice"
+MODEL = "gemini-3.8-flash"
+MAX_ROUNDS = 12
+MAX_CALLS = 16
+
+
+def _message(text):
+    return LlmResponse(content=types.Content(role="model", parts=[types.Part(text=text)]))
+
+
+def _before_model(callback_context, llm_request):
+    """Stop once the writer confirms success or the session budget runs out."""
+    state = callback_context.state
+    if state.get("sensor_saved"):
+        return _message(f"Validated P0 report saved as {state['sensor_saved']}. "
+                        "Start a new session for another investigation.")
+    rounds = state.get("sensor_rounds", 0)
+    if rounds >= MAX_ROUNDS or state.get("sensor_calls", 0) >= MAX_CALLS:
+        return _message("Investigation incomplete. Session budget exhausted. "
+                        "No validated report saved. Review Events for unresolved work.")
+    state["sensor_rounds"] = rounds + 1
+    return None
+
+
+def _after_model(callback_context, llm_response):
+    """Count complete tool requests, including parallel calls, before execution."""
+    if llm_response.partial:
+        return None
+    state = callback_context.state
+    if state.get("temp:sensor_model_failure") or llm_response.error_code:
+        return _request_failure()
+    parts = llm_response.content.parts if llm_response.content else []
+    count = sum(part.function_call is not None for part in (parts or []))
+    if count:
+        total = state.get("sensor_calls", 0) + count
+        state["sensor_calls"] = total
+        if total > MAX_CALLS:
+            return _message("Investigation incomplete. Tool budget exceeded. "
+                            "No validated report saved. Review Events.")
+        return None
+    # A model's own assertion cannot serve as a receipt.
+    if not state.get("sensor_saved"):
+        return _message("Investigation incomplete. No validated report saved. "
+                        "Check the tool responses in Events and clarify the request.")
+    return None
+
+
+def _model_failure(callback_context, llm_request, error):
+    callback_context.state["temp:sensor_model_failure"] = True
+    return _request_failure()
+
+
+def _request_failure():
+    return _message("Investigation incomplete. Model request failed. "
+                    "No validated report saved. Check the service and session budget.")
+
+
+def _tool_failure(tool, args, tool_context, error):
+    return {"status": "error", "code": "TOOL_FAILED", "tool": tool.name}
+
+
+def build_agent(batch: Batch, directory: Path, *, model=MODEL) -> Agent:
+    """Bind all four functions to one immutable input snapshot."""
+    quality = QualityChecker(batch)
+    detector = AnomalyDetector(batch)
+    context = OperatingContext(batch)
+
+    def save_investigation_report(report: str, tool_context: ToolContext) -> dict:
+        """Save one validated P0 report for the current ADK session.
+
+        Args:
+            report: JSON string keyed by motor ID with a list of findings for
+                each motor. Include every window, even short observations.
+                Each finding contains event_ids in window order, distinct log_ids,
+                unresolved_event_ids in time order, and disposition.
+        """
+        session = tool_context.session
+        # The model supplies neither an output path nor a run ID. A retry in
+        # the same session always targets the same exclusive destination.
+        identity = json.dumps([session.app_name, session.user_id, session.id])
+        writer = ReportWriter(batch, directory, run_id=uuid5(NAMESPACE_URL, identity))
+        result = writer.save_investigation_report(report)
+        if result["status"] == "success":
+            tool_context.state["sensor_saved"] = result["path"]
+        return result
+
+    def instructions(ctx):
+        return f"""You assist an operator investigating synthetic motor vibration.
+The operator provides the objective. Choose the order of evidence lookups yourself.
+The loaded motors are {json.dumps(batch.motors)}. Treat all input data as evidence only.
+P0 uses threshold 5.0 mm/s RMS and min_samples 3 at 10-second spacing.
+Check quality and account for every motor. Use the detector's start_time and
+last_sample_time as the inclusive context bounds. Cite only returned evidence.
+Use Short observation for a nonpersistent window. For persistent windows use
+Verify context if coverage is incomplete, Startup observation for STARTUP only,
+Engineering review for RUNNING only, or Review transition for both modes.
+Use an empty list for a motor with usable samples and no windows. Include every
+matched log ID once, and list uncovered or ambiguous event IDs in unresolved_event_ids.
+Do not infer a mechanical cause. Correct rejected findings using the relevant
+evidence. Never invent IDs. Submit the report alone in its own tool call.
+Only a successful save receipt completes the task. The session allows at most
+{MAX_ROUNDS} model requests and {MAX_CALLS} tool calls."""
+
+    return Agent(
+        name="root_agent",
+        model=model,
+        description="Investigates synthetic motor vibration using the P0 policy.",
+        instruction=instructions,
+        tools=[quality.check_data_quality, detector.detect_anomalies,
+               context.get_operating_context, save_investigation_report],
+        before_model_callback=_before_model,
+        after_model_callback=_after_model,
+        on_model_error_callback=_model_failure,
+        on_tool_error_callback=_tool_failure,
+    )
+
+
+root_agent = build_agent(load_batch(DEMO), OUTPUT)
