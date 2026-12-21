@@ -7,11 +7,13 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import httpx
 from google.adk.models.base_llm import BaseLlm
 from google.adk.models.llm_response import LlmResponse
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
+from google.genai.errors import ClientError, ServerError
 from pydantic import PrivateAttr
 
 from examples.context_walkthrough import transition_batch
@@ -37,6 +39,9 @@ class ScriptedModel(BaseLlm):
         step = self._steps.pop(0)
         if isinstance(step, Exception):
             raise step
+        if isinstance(step, LlmResponse):
+            yield step
+            return
         if isinstance(step, str):
             parts = [types.Part(text=step)]
         else:
@@ -136,8 +141,62 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
     async def test_model_failure_is_explicit(self):
         _, text = await self.exercise([TimeoutError("private diagnostic detail")])
         self.assertIn("Model request failed", text)
+        self.assertIn("TIMEOUT", text)
         self.assertNotIn("private diagnostic detail", text)
         self.assertFalse(list(self.directory.iterdir()))
+
+    async def test_provider_demand_and_safe_retry_hint(self):
+        error = ServerError(503, {"error": {"status": "UNAVAILABLE",
+            "message": "This model is currently experiencing high demand. SECRET_SENTINEL"}},
+            httpx.Response(503, headers={"Retry-After": "25", "X-Secret": "SECRET_SENTINEL"}))
+        responses, text = await self.exercise([error])
+        self.assertEqual(responses, [])
+        self.assertIn("HTTP 503 UNAVAILABLE", text)
+        self.assertIn("high demand", text)
+        self.assertIn("25 seconds", text)
+        self.assertNotIn("SECRET_SENTINEL", text)
+        self.assertNotIn("budget", text)
+        self.assertFalse(list(self.directory.iterdir()))
+        # A previous invocation's exception must not suppress normal validation.
+        _, text = await self.exercise(["Saved report.md"], new=False)
+        self.assertIn("No validated report saved", text)
+        self.assertNotIn("503", text)
+
+    async def test_rate_limit_after_lookup_is_distinct_from_session_limit(self):
+        error = ClientError(429, {"error": {"status": "RESOURCE_EXHAUSTED",
+            "message": "SECRET_SENTINEL"}}, httpx.Response(429, headers={"Retry-After": "SECRET_SENTINEL"}))
+        responses, text = await self.exercise([QUALITY, error])
+        self.assertEqual(len(responses), 1)
+        self.assertIn("HTTP 429 RESOURCE_EXHAUSTED", text)
+        self.assertIn("quota", text)
+        self.assertNotIn("SECRET_SENTINEL", text)
+        self.assertNotIn("budget", text)
+        self.assertFalse(list(self.directory.iterdir()))
+
+    async def test_response_codes_and_unknown_errors(self):
+        for i, (failure, expected) in enumerate([
+            (LlmResponse(error_code="MALFORMED_FUNCTION_CALL", error_message="SECRET_SENTINEL"),
+             "MALFORMED_FUNCTION_CALL"),
+            (LlmResponse(error_code="UNAVAILABLE", error_message="SECRET_SENTINEL"), "UNAVAILABLE"),
+            (LlmResponse(error_code="SECRET_SENTINEL"), "No recognized model status"),
+            (ClientError(403, {"status": "PERMISSION_DENIED"}), "HTTP 403 PERMISSION_DENIED"),
+            (ServerError(503, {"status": "SECRET_SENTINEL", "message": "SECRET_SENTINEL"}), "HTTP 503"),
+            (httpx.ReadTimeout("SECRET_SENTINEL"), "TIMEOUT"),
+            (httpx.ConnectError("SECRET_SENTINEL"), "TRANSPORT_ERROR"),
+            (ImportError("SECRET_SENTINEL"), "IMPORT_ERROR"),
+            (ValueError("No API key was provided. SECRET_SENTINEL"), "MISSING_API_KEY"),
+            (LlmResponse(error_code="429"), "HTTP 429"),
+            (LlmResponse(error_code="quota_exceeded"), "QUOTA_EXCEEDED"),
+            (ValueError("SECRET_SENTINEL 503 UNAVAILABLE"), "No recognized model status"),
+        ]):
+            with self.subTest(case=i):
+                responses, text = await self.exercise([failure], f"error-{i}")
+                self.assertEqual(responses, [])
+                self.assertIn(expected, text)
+                self.assertIn("No validated report saved", text)
+                self.assertNotIn("SECRET_SENTINEL", text)
+                self.assertNotIn("high demand", text)
+                self.assertFalse(list(self.directory.iterdir()))
 
     async def test_tool_exception_and_failed_save(self):
         with patch.object(QualityChecker, "_analyze", side_effect=RuntimeError("private")):

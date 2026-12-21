@@ -8,14 +8,14 @@ This is the project's source of truth for scope, progress and the next engineeri
 |---|---|
 | Last reviewed | 2026-12-21 |
 | Current stage | **M5 — Agent integration · in progress** |
-| Last completed work | M5 · Registered all four tools. [67 tests passed](docs/testing.md#evidence-record), including 10 scripted Runner tests. |
+| Last completed work | M5 · Added model failure diagnostics. [70 tests passed](docs/testing.md#evidence-record), including 13 scripted Runner tests. |
 | Verified outside the repository | Synthetic input checks and the local connectivity test. See [evidence limits](docs/testing.md#evidence-record). |
 | Implementation | [Goal-driven ADK agent](sensor_agent/agent.py) on `feature/agent-integration` using [public practice data](examples/integration-demo/measurements.json). M4 is merged into main. |
 | Investigation history | 0 full runs. No agent findings or comparison results yet. |
 | Working budget | 160 minutes planned for M4–M9, plus reserve. Actual time spent has not been measured. |
 | Selected scope | Learning exercise on synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
 | Open decisions | The separate Windows development environment still needs its exact Python and Google Gen AI SDK versions recorded. |
-| Next action | Write the operator request and run the [live practice check](docs/testing.md#live-practice-check) in a fresh ADK Web session. |
+| Next action | Restart ADK and repeat the [live practice check](docs/testing.md#live-practice-check) in a fresh session with the same operator request. Capture the status if it fails. |
 | Next deliverable | M5 · Inspect actual Gemini tool choices, the save receipt and the matching practice report. |
 
 ## Objective and finish line
@@ -45,7 +45,7 @@ The first investigation uses vibration alone and a fixed threshold. This learnin
 | M2 · Development environment | 35 min | M1 | Successful local start and model response | Connectivity passed |
 | M3 · One tool call | 20 min | M2 | Observable function call with checked response | Complete for the local demo |
 | M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | Complete offline |
-| M5 · Agent integration | 30 min | M3, M4 | Small end-to-end smoke test | Offline verified, live pending |
+| M5 · Agent integration | 30 min | M3, M4 | Small end-to-end smoke test | Offline verified, first live attempt incomplete |
 | M6 · Investigation 1 | 15 min | M5 | Report A and observable events | Planned |
 | M7 · Diagnosis | 20 min | M6 | Evidence-backed change decision | Planned |
 | M8 · Investigation 2 | 20 min | M7 | Report B and comparison | Planned |
@@ -159,5 +159,6 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 | 2026-12-20 | M4 · Operating context | All 45 offline tests passed. [Transition walkthrough](examples/context_walkthrough.py) assigns the sample at 30 s to RUNNING. | No full run or time measurement. Report validation and storage pending. | Reject a fabricated measurement ID before writing a report. |
 | 2026-12-20 | M4 · Complete offline | [Report walkthrough](examples/report_walkthrough.py) rejected S999, saved a validated draft and refused a repeat save. 58 tests passed. | Structured JSON findings only. No full investigation or time measurement. | Bind all four tools in M5 and verify isolation between runs. |
 | 2026-12-21 | M5 · Integration | [Four tools](docs/architecture.md#tool-contracts) registered and tested with scripted model responses. Verified ADK Web app loading and session creation. | No live M5 call or time measurement. Check Windows output support. | Write the practice request and inspect the first live tool trajectory. |
+| 2026-12-21 | M5 · Diagnostics | First practice attempt stopped in model round one with no validated report. Added [safe diagnostics](sensor_agent/diagnostics.py) and verified simulated failures through ADK. | Original cause unknown. No time measurement or successful live investigation. | Repeat the same request in a new session and check the status or receipt. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.

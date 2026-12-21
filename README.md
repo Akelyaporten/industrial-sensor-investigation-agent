@@ -4,7 +4,7 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status · M5 in progress.** [One ADK agent](sensor_agent/agent.py) exposes the four investigation tools on a small synthetic example. The [offline Runner tests](tests/test_agent.py) use scripted model responses. A live Gemini exercise and both full investigations remain open.
+**Status · M5 in progress.** [One ADK agent](sensor_agent/agent.py) exposes the four investigation tools on a small synthetic example. The [offline Runner tests](tests/test_agent.py) use scripted model responses. The first live practice attempt stopped in round one. A successful live demonstration and both full investigations remain open.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 
@@ -29,7 +29,7 @@ python -m venv .venv
 git check-ignore -v sensor_agent/.env
 ```
 
-The 67 offline tests need no API key. To run only the ADK integration checks, use `python -m unittest discover -s tests -p test_agent.py -v` in the active environment.
+The 70 offline tests need no API key. To run only the ADK integration checks, use `python -m unittest discover -s tests -p test_agent.py -v` in the active environment.
 
 ## M5 · Goal-driven practice in ADK Web
 
@@ -47,6 +47,8 @@ Open [the local UI](http://127.0.0.1:8000), select `sensor_agent`, and start a *
 2. Inspect **Events**. Record the actual call order, the evidence returned and any correction. Check the arguments of `get_operating_context` against the detector’s first and last sample times.
 3. Confirm `save_investigation_report` returned success. Match its filename to the Markdown file in `runs/adk-practice/` and inspect the report. Keep your prompt, traces and report private. This practice run is separate from the two full investigations.
 4. If incomplete, inspect the first failed call. A rejected draft can be corrected within the session budget of 12 model requests and 16 total tool calls. A successful save closes that session for new work. Start a fresh session to repeat the exercise.
+
+**If the model request fails**, keep the status code and round number. A model round starts before the service replies. For HTTP 429 check quota and request limits. For HTTP 503 wait before retrying. Follow any reported wait time. For an unknown status, check the local terminal for additional clues. Keep raw logs private. See the [Gemini API error reference](https://ai.google.dev/gemini-api/docs/api-errors).
 
 **Review after the run.** Check [the expected evidence and troubleshooting notes](docs/testing.md#live-practice-check). The output filesystem must support hard links.
 

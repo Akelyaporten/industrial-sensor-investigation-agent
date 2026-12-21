@@ -12,6 +12,7 @@ from google.genai import types
 from .anomalies import AnomalyDetector
 from .batch import Batch, load_batch
 from .context import OperatingContext
+from .diagnostics import model_diagnostic
 from .quality import QualityChecker
 from .reports import ReportWriter
 
@@ -46,8 +47,12 @@ def _after_model(callback_context, llm_response):
     if llm_response.partial:
         return None
     state = callback_context.state
-    if state.get("temp:sensor_model_failure") or llm_response.error_code:
-        return _request_failure()
+    if state.get("temp:sensor_model_failure"):
+        # ADK passes our sanitized exception response through this callback too.
+        return None
+    if llm_response.error_code:
+        return _request_failure(model_diagnostic(
+            llm_response.error_code, message=llm_response.error_message))
     parts = llm_response.content.parts if llm_response.content else []
     count = sum(part.function_call is not None for part in (parts or []))
     if count:
@@ -66,12 +71,12 @@ def _after_model(callback_context, llm_response):
 
 def _model_failure(callback_context, llm_request, error):
     callback_context.state["temp:sensor_model_failure"] = True
-    return _request_failure()
+    return _request_failure(model_diagnostic(error=error))
 
 
-def _request_failure():
-    return _message("Investigation incomplete. Model request failed. "
-                    "No validated report saved. Check the service and session budget.")
+def _request_failure(diagnostic):
+    return _message(f"Investigation incomplete. Model request failed. {diagnostic} "
+                    "No validated report saved.")
 
 
 def _tool_failure(tool, args, tool_context, error):
