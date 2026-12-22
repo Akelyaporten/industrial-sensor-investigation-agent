@@ -52,13 +52,15 @@ class Batch:
     log_error: str | None
 
 
-def _read(path: Path, key: str) -> dict:
+def _decode(raw: bytes | None, name: str, key: str) -> dict:
+    if raw is None:
+        raise InputError(f"{name} unavailable or invalid JSON")
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        raise InputError(f"{path.name} unavailable or invalid JSON") from exc
+        data = json.loads(raw.decode("utf-8"))
+    except ValueError as exc:
+        raise InputError(f"{name} unavailable or invalid JSON") from exc
     if not isinstance(data, dict) or not isinstance(data.get(key), list):
-        raise InputError(f"{path.name} requires a {key} list")
+        raise InputError(f"{name} requires a {key} list")
     return data
 
 
@@ -97,9 +99,9 @@ def _motor(row: dict, motors: tuple[str, ...]) -> str:
     return motor
 
 
-def _intervals(path: Path, motors: tuple[str, ...]) -> tuple[Interval, ...]:
+def _intervals(raw: bytes | None, motors: tuple[str, ...]) -> tuple[Interval, ...]:
     result = []
-    for pos, row in enumerate(_read(path, "intervals")["intervals"]):
+    for pos, row in enumerate(_decode(raw, "operating_log.json", "intervals")["intervals"]):
         try:
             if not isinstance(row, dict):
                 raise InputError("Expected an object")
@@ -113,7 +115,20 @@ def _intervals(path: Path, motors: tuple[str, ...]) -> tuple[Interval, ...]:
 
 def load_batch(directory: Path) -> Batch:
     """Read two fixed filenames in an operator-selected directory, in file order."""
-    data = _read(directory / "measurements.json", "events")
+    try:
+        measurements = (directory / "measurements.json").read_bytes()
+    except OSError as exc:
+        raise InputError("measurements.json unavailable or invalid JSON") from exc
+    try:
+        log = (directory / "operating_log.json").read_bytes()
+    except OSError:
+        log = None
+    return parse_batch(measurements, log)
+
+
+def parse_batch(measurements: bytes, log: bytes | None) -> Batch:
+    """Parse the same bytes used for input fingerprints."""
+    data = _decode(measurements, "measurements.json", "events")
     start, end = _window(data)
     seconds = data.get("interval_seconds")
     if type(seconds) is not int or seconds != P0_STEP.total_seconds() or (end - start) % P0_STEP:
@@ -148,7 +163,7 @@ def load_batch(directory: Path) -> Batch:
 
     # Dropping one invalid interval could hide an overlap. Withhold context as a unit.
     try:
-        intervals = _intervals(directory / "operating_log.json", motors)
+        intervals = _intervals(log, motors)
         log_error = None
     except InputError as exc:
         intervals, log_error = (), str(exc)

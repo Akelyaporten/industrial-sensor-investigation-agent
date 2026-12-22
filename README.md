@@ -4,7 +4,13 @@
 
 This project aims to answer that question for a recorded batch of motor telemetry. A late reading can restore a sequence that looked broken. A repeated message can make an isolated spike look persistent. A missing operating log can leave several explanations open.
 
-**Status · M5 practice passed.** [One ADK agent](sensor_agent/agent.py) used all four tools and saved a validated synthetic report in [live practice](docs/testing.md#evidence-record). The Web app still loads only the public demo. Both full investigations remain open.
+**M9 · Accepted for learning with synthetic data.** [Two investigations](docs/testing.md#how-to-compare-investigations) of the same three-motor batch found all three expected persistent sequences with no extra candidates. Run B made the sequence numbers easier to follow. The later [retry logic](README.md#temporary-gemini-failures) has been tested offline.
+
+## What the agent decides
+
+Gemini chooses which tools to call, groups lookups and submits structured findings. Python computes the intervals, checks evidence and enforces the P0 decision for each sequence. It then writes the report. The human reviewer decides which observations warrant follow-up.
+
+This exercise demonstrates tool use and evidence checking. It leaves open whether Gemini improves on a Python-only workflow for this fixed policy. The project reads recorded JSON and has no live sensor connection. The threshold is a simulation setting. See the [final review](docs/testing.md#final-review) for limits on interpreting or recovering a saved report.
 
 **Public portfolio · [Proprietary, all rights reserved](LICENSE.md)**
 
@@ -29,7 +35,42 @@ python -m venv .venv
 git check-ignore -v sensor_agent/.env
 ```
 
-The 70 offline tests need no API key. To run only the ADK integration checks, use `python -m unittest discover -s tests -p test_agent.py -v` in the active environment.
+The 89 offline tests need no API key. To run only the ADK integration checks, use `python -m unittest discover -s tests -p test_agent.py -v` in the active environment.
+
+## M6 full investigation
+
+Use the activated Python environment from the repository root. Stop the old ADK server. From the separate synthetic kit, copy only the two files inside `sensor-kit/agent_inputs/` into the repository's ignored `agent_inputs/` folder. Keep the reviewer folder, generator, answer key and earlier runs outside the agent inputs.
+
+Check the checkout and data locally before sending anything to Gemini.
+
+```powershell
+git status --short --branch
+git check-ignore agent_inputs/measurements.json agent_inputs/operating_log.json runs/full/probe.json
+python -m sensor_agent.preflight
+```
+
+All three paths should be ignored. The original kit has three motors and 180 receipts. Record the displayed versions and fingerprints privately. Check for local edits because the revision identifies committed code only. Preflight makes no model request. The synthetic marker is a label, so inspect the approved files yourself before starting a live session.
+
+For the live run, configure the local key as in M5 and start the server in the same shell.
+
+```powershell
+$env:SENSOR_PROFILE = "full"
+adk web --host 127.0.0.1 --port 8000 sensor_agent
+```
+
+Open [ADK Web](http://127.0.0.1:8000) and create a **new session**. Use your own instructions for every motor, including allowed sources, exclusions, P0, output location, required evidence and acceptance criteria. Save the exact wording separately. Leave the lookup order open. A live run sends the request and tool results to the remote model.
+
+Check for a matching `investigation-<run_id>.md` and `investigation-<run_id>.json` in `runs/full/`. Compare the JSON fingerprints with preflight. Inspect the grouped calls, returned results, context bounds and receipt before starting [your review](docs/testing.md#investigation-review). A JSON file alone can record an incomplete attempt. Preserve the Events view if trace export fails. Keep the entire folder private.
+
+After stopping the server, use `Remove-Item Env:SENSOR_PROFILE -ErrorAction SilentlyContinue` to return to the default practice profile. Restart ADK and use a fresh session whenever the profile or inputs change.
+
+## Temporary Gemini failures
+
+The [model adapter](sensor_agent/retry.py) retries HTTP 500, 502, 503 and 504 in the same session if no model output has been emitted for that round. Leave ADK running. The terminal prints the status, retry number and wait time. Completed tools stay in the session.
+
+Each model round allows the initial request and up to four retries. Delays start at 2, 4, 8 and 16 seconds with up to one additional random second each. A longer valid Retry-After value takes precedence. If the next delay would exceed 60 seconds of total planned waiting for this round, the agent stops. Network time is additional. Extra attempts may consume quota.
+
+In full mode, check `model_retries` in the private JSON for retry status and scheduled wait by model round. `elapsed_seconds` measures the agent turn including waits. An empty retry map means the adapter recorded no retries. A terminal failure still requires a new full session after resolving the cause. Check quota and rate limits for HTTP 429 before trying again.
 
 ## M5 · Goal-driven practice in ADK Web
 
@@ -46,9 +87,9 @@ Open [the local UI](http://127.0.0.1:8000), select `sensor_agent`, and start a *
 1. Write your own request. State what decision M01 needs, which demo files and policy to use, which sources to exclude, and which report sections and evidence you will accept. Specify the [report contract](docs/architecture.md#report-contract-and-stop-conditions) and the configured destination `runs/adk-practice/`. Ask for an observable record of calls, results and uncertainties. Leave the lookup order open.
 2. Inspect **Events**. Record the actual call order, the evidence returned and any correction. Check the arguments of `get_operating_context` against the detector’s first and last sample times.
 3. Confirm `save_investigation_report` returned success. Match its filename to the Markdown file in `runs/adk-practice/` and inspect the report. Keep your prompt, traces and report private. This practice run is separate from the two full investigations.
-4. If incomplete, inspect the first failed call. A rejected draft can be corrected within the session budget of 12 model requests and 16 total tool calls. A successful save closes that session for new work. Start a fresh session to repeat the exercise.
+4. If incomplete, inspect the first failed call. A rejected draft can be corrected within the session budget of 12 model rounds and 16 total tool calls. A successful save closes that session for new work. Start a fresh session to repeat the exercise.
 
-**If the model request fails**, keep the status code and round number. A model round starts before the service replies. For HTTP 429 check quota and request limits. For HTTP 503 wait before retrying. Follow any reported wait time. For an unknown status, check the local terminal for additional clues. Keep raw logs private. See the [Gemini API error reference](https://ai.google.dev/gemini-api/docs/api-errors).
+**If the model request fails**, keep the status code and round number. A model round starts before the service replies. For HTTP 429 check quota and request limits. If HTTP 503 persists after automatic retries, give the service time to recover. Follow any reported wait time. For an unknown status, check the local terminal for additional clues. Keep raw logs private. See the [Gemini API error reference](https://ai.google.dev/gemini-api/docs/api-errors).
 
 **Review after the run.** Check [the expected evidence and troubleshooting notes](docs/testing.md#live-practice-check). The output filesystem must support hard links.
 
@@ -133,12 +174,6 @@ flowchart TD
     G --> H
     H --> I["Engineer reviews report and tool history"]
 ```
-
-## First release
-
-One engineer investigates one recorded batch. Python computes measurements and time windows. A single agent selects investigation tools, interprets operating context and drafts a report. A human checks the evidence and decides what to investigate next.
-
-The first investigation uses synthetic vibration data to practice reviewing an agent’s findings. The chosen rule requires three consecutive readings of at least 5.0 mm/s RMS at ten-second intervals. The prototype will have no connection to live machinery. It will neither control equipment nor claim to diagnose a mechanical fault. Processing a recorded file still involves a remote model when Gemini is used.
 
 ## Example of the problem
 

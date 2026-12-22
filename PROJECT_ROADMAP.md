@@ -6,17 +6,15 @@ This is the project's source of truth for scope, progress and the next engineeri
 
 | Field | Current value |
 |---|---|
-| Last reviewed | 2026-12-21 |
-| Current stage | **M6 — Prepare the first full investigation** |
-| Last completed work | M5 · Live practice passed. The save receipt matched the reviewed report. [70 offline tests passed](docs/testing.md#evidence-record). |
-| Verified outside the repository | Synthetic input checks, local connectivity and the operator’s ADK Web practice run. See [evidence limits](docs/testing.md#evidence-record). |
-| Implementation | [Goal-driven ADK agent](sensor_agent/agent.py) on `feature/agent-integration` using [public practice data](examples/integration-demo/measurements.json). M4 is merged into main. |
-| Investigation history | One incomplete practice attempt and one successful practice run. 0 of 2 full investigations completed. |
-| Working budget | 160 minutes planned for M4–M9, plus reserve. Actual time spent has not been measured. |
-| Selected scope | Learning exercise on synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
-| Open decisions | The separate Windows development environment still needs its exact Python and Google Gen AI SDK versions recorded. |
-| Next action | Prepare an explicit full-batch configuration for the two approved input files and a separate private output directory. The Web entry point still loads the practice batch. |
-| Next deliverable | M6 · Freeze the inputs, policy, model and code version. Preserve report A and its ordered ADK events privately. |
+| Last reviewed | 2026-12-22 |
+| Current stage | **M9 complete · Accepted for synthetic investigations** |
+| Last completed work | [Final review](docs/testing.md#final-review) recorded the operator’s acceptance and outstanding limits. All 89 offline tests passed. |
+| Investigation history | One incomplete and one successful practice attempt. [Both full investigations](docs/testing.md#how-to-compare-investigations) completed on the same batch before automatic retries were added. |
+| Implementation | The [ADK agent](sensor_agent/agent.py) defaults to public practice data. The full profile requires separate synthetic inputs. |
+| Working budget | 160 minutes planned for M4–M9, plus reserve. Actual time spent was not measured. |
+| Selected scope | Learning exercise on recorded synthetic vibration data. Three consecutive readings ≥5.0 mm/s RMS, 10 seconds apart. |
+| Open questions | Recovery after a lost save receipt, live retry behavior and the benefit of Gemini over a scripted baseline remain unverified. Factory integration is outside scope. |
+| Next action | Review the squash diff from `feature/full-investigation` into `main` and merge the accepted snapshot. Release tagging is a separate decision. |
 
 ## Objective and finish line
 
@@ -30,7 +28,7 @@ The first release is complete when a reviewer can reproduce the numerical findin
 |---|---|
 | Recorded JSON, event and arrival times, one batch | Streaming brokers, live acquisition, actuator access |
 | One RMS vibration signal per motor as a starting point | Extra signals, adaptive baselines and trained models |
-| Configurable threshold and persistence rules | Predictive maintenance and failure forecasting |
+| Fixed P0 threshold and persistence rules | Predictive maintenance and failure forecasting |
 | Python calculations, one ADK agent, Gemini, local development UI | Distributed agents, vector search, custom dashboard |
 | One Markdown report per run and a private review record | Production hosting, notifications and database services |
 
@@ -46,10 +44,10 @@ The first investigation uses vibration alone and a fixed threshold. This learnin
 | M3 · One tool call | 20 min | M2 | Observable function call with checked response | Complete for the local demo |
 | M4 · Python analysis | 60 min | M1 | Deterministic tests and error cases | Complete offline |
 | M5 · Agent integration | 30 min | M3, M4 | Small end-to-end smoke test | Passed on the public practice batch |
-| M6 · Investigation 1 | 15 min | M5 | Report A and observable events | Planned |
-| M7 · Diagnosis | 20 min | M6 | Evidence-backed change decision | Planned |
-| M8 · Investigation 2 | 20 min | M7 | Report B and comparison | Planned |
-| M9 · Final review | 15 min | M8 | Acceptance decision and residual gaps | Planned |
+| M6 · Investigation 1 | 15 min | M5 | Report A and observable events | Run A verified |
+| M7 · Diagnosis | 20 min | M6 | Evidence-backed change decision | Report labels revised and tested offline |
+| M8 · Investigation 2 | 20 min | M7 | Report B and comparison | Both checked |
+| M9 · Final review | 15 min | M8 | Acceptance decision and residual gaps | Accepted for the simulation |
 
 M4 can proceed while model access is blocked. No model smoke test counts as a full investigation.
 
@@ -117,11 +115,12 @@ The [P0 policy](docs/monitoring-policy.md) includes five worked examples. Three 
 
 ## M9 · Release review
 
-- [ ] Confirm each requested report section is present and each major finding has event and context references or an explicit evidence gap.
-- [ ] Recompute the important intervals and verify no unsubstantiated mechanical diagnosis appears.
-- [ ] Record the final decision as accept, revise or reject. List the limitations that still matter.
-- [ ] Review the publication diff for secrets, private data and unverified claims. Update README, architecture, testing and this checkpoint together.
-- [ ] Tag a release only when the documented scope and its evidence agree.
+- [x] Confirm each requested report section is present and each major finding has event and context references or an explicit evidence gap.
+- [x] Recompute the important intervals and verify no unsubstantiated mechanical diagnosis appears.
+- [x] Record the final decision as accept, revise or reject. List the limitations that still matter.
+- [x] Review the publication diff for secrets, private data and unverified claims. Update README, architecture, testing and this checkpoint together.
+
+**Decision · Accept for the learning exercise.** The two reports support triage under P0. The [review](docs/testing.md#final-review) covers the single synthetic batch, limited model discretion and the difference between preventing an overwrite and confirming an earlier save. No release tag was created during review.
 
 ## Change control and Git workflow
 
@@ -132,10 +131,12 @@ Start significant changes on a focused branch such as `feature/telemetry-quality
 | Decision | State | Reason | Revisit when |
 |---|---|---|---|
 | D01 · One agent, four tools | Verified in live practice | A single operator needs an auditable investigation | Independent roles would improve a measured failure |
-| D02 · Python owns measurements and policy checks | Design direction | Identical data and rules must reproduce the same intervals | Calculation requirements change |
-| D03 · Vibration with threshold persistence | Selected for practice | Matches the initial example and fits the time budget | Evaluate after two full runs |
+| D02 · Python owns measurements and policy checks | Verified on A and B | Identical data and rules must reproduce the same intervals | Calculation requirements change |
+| D03 · Vibration with threshold persistence | Accepted for simulation | Both investigations matched the approved cases | A different dataset or use case is proposed |
 | D04 · Keep reference answers private | Design direction | Independent evaluation requires separation | Review process changes |
-| D05 · Goal-driven execution | Selected 2026-12-21 | Observe how Gemini chooses evidence and recovers from rejected attempts. Python validates the proposed findings and bounds calls. | Reassess after the full batch for missed evidence or unnecessary calls |
+| D05 · Goal-driven execution | Retained for learning | Both sessions gathered the required evidence in 13 distinct calls. Grouping varied. | Compare with a scripted baseline before claiming an efficiency gain |
+| D06 · Separate tool history | Implemented for full runs | A shared ID links the operator report to the private debugging record. | Review future traces for transport failures |
+| D07 · Retry model requests | Implemented after B | A temporary provider outage should preserve prior tool work. The retry budget is separate from logical rounds. | Evaluate the next live failure before broadening status coverage |
 
 ## Handoff after each session
 
@@ -161,5 +162,10 @@ Edit the checkpoint above, then append one row here. Keep the rationale for earl
 | 2026-12-21 | M5 · Integration | [Four tools](docs/architecture.md#tool-contracts) registered and tested with scripted model responses. Verified ADK Web app loading and session creation. | No live M5 call or time measurement. Check Windows output support. | Write the practice request and inspect the first live tool trajectory. |
 | 2026-12-21 | M5 · Diagnostics | First practice attempt stopped in model round one with no validated report. Added [safe diagnostics](sensor_agent/diagnostics.py) and verified simulated failures through ADK. | Original cause unknown. No time measurement or successful live investigation. | Repeat the same request in a new session and check the status or receipt. |
 | 2026-12-21 | M5 · Practice passed | All four tools appeared in [the successful run](docs/testing.md#evidence-record). Independent calculations matched the report and the receipt identified the same run. | The original failure remains unexplained. No full investigation or time measurement. | Prepare the private batch configuration and record versions before M6. |
+| 2026-12-22 | M6 · Setup | Confirmed M5 merge. [Full profile](README.md#m6-full-investigation) passed scripted replay and 79 tests. Separate JSON and Markdown share a run ID. | Scripted responses only. No live full investigation or time measurement. | Check preflight on the operator machine and freeze the run A configuration. |
+| 2026-12-22 | M6–M7 · Run A reviewed | The operator identified ambiguous sequence references. [Run A checks](docs/testing.md#evidence-record) confirmed correct findings and one context call per window. Changed only the report presentation and verified it offline. | No live B run or time measurement. Preserve both private A files. | Repeat in a fresh full session and compare evidence, labels and trajectory. |
+| 2026-12-22 | M8 · Comparison | Same 13 calls and findings. B explained sequence numbers and grouped context calls into three rounds. | No cost or latency measurements from A or B. | Record final operator review. |
+| 2026-12-22 | M9 · Request recovery | Added [bounded backoff](sensor_agent/retry.py) after operator reports of high demand. Both SDK transport simulations recovered without repeating tools. | No new live service test. Retries cannot guarantee success. | Check the next live trace and review remaining release criteria. |
+| 2026-12-22 | M9 · Operator acceptance | [Final review](docs/testing.md#final-review) passed for recorded synthetic data. Rechecked both evidence pairs, the offline suite and the proposed merge. | No field validation or live retry evidence. A lost receipt still requires manual review. | Squash the reviewed changes into main. |
 
 For future entries record time used, time left, scope changes, tests actually run and any blocker. If the code and this page disagree, inspect the implementation and test evidence before moving the checkpoint.

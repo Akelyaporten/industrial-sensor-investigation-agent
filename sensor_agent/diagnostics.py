@@ -28,6 +28,7 @@ _STATUS_HINTS = {
     "TOO_MANY_REQUESTS": "Wait before retrying.",
     "RESOURCE_EXHAUSTED": "Check rate limits and remaining quota before retrying.",
     "INTERNAL": "The service reported an internal error. Try again later.",
+    "BAD_GATEWAY": "A gateway failed. Try again later.",
     "UNAVAILABLE": "Service unavailable. Try again later.",
     "DEADLINE_EXCEEDED": "The request exceeded its deadline. Check latency and request size.",
     "MALFORMED_FUNCTION_CALL": "The model produced an invalid tool call. Review the tool schema.",
@@ -39,7 +40,7 @@ _STATUS_HINTS = {
 _HTTP_HINTS = {
     400: "INVALID_ARGUMENT", 401: "UNAUTHENTICATED", 403: "PERMISSION_DENIED",
     404: "NOT_FOUND", 429: "RESOURCE_EXHAUSTED", 500: "INTERNAL",
-    503: "UNAVAILABLE", 504: "DEADLINE_EXCEEDED",
+    502: "BAD_GATEWAY", 503: "UNAVAILABLE", 504: "DEADLINE_EXCEEDED",
 }
 
 

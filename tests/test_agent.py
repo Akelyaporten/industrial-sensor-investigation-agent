@@ -61,8 +61,8 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
         self.sessions = InMemorySessionService()
         self.bind(load_batch(DEMO))
 
-    def bind(self, batch):
-        self.agent = build_agent(batch, self.directory, model=self.model)
+    def bind(self, batch, **options):
+        self.agent = build_agent(batch, self.directory, model=self.model, **options)
         self.runner = Runner(app_name="sensor_agent", agent=self.agent, session_service=self.sessions)
         self.addAsyncCleanup(self.runner.close)
 
@@ -77,6 +77,57 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
         text = "".join(p.text or "" for p in (events[-1].content.parts or []))
         self.assertFalse(self.model._steps)
         return responses, text
+
+    async def test_full_trace_groups_and_receipt(self):
+        self.bind(load_batch(DEMO), metadata={"profile": "full", "policy": "P0"})
+        responses, text = await self.exercise([[QUALITY, DETECT], CONTEXT, SAVE])
+        receipt = responses[-1]
+        self.assertIn(receipt["path"], text)
+        path = (self.directory / receipt["path"]).with_suffix(".json")
+        original = path.read_text(encoding="utf-8")
+        trace = json.loads(original)
+        self.assertEqual(trace["run_id"], receipt["run_id"])
+        self.assertEqual(trace["report"], receipt["path"])
+        self.assertEqual(trace["model_rounds"], 3)
+        self.assertNotIn("Exercise the test fixture", original)
+        self.assertEqual(len(trace["events"]), 6)
+        self.assertEqual([x["tool"] for x in trace["events"][0]["calls"]], [QUALITY[0], DETECT[0]])
+        self.assertEqual(trace["events"][2]["calls"][0]["args"], CONTEXT[1])
+        self.assertEqual(trace["events"][-1]["responses"][0]["result"], receipt)
+        _, repeat = await self.exercise([], new=False)
+        self.assertIn("new session", repeat)
+        self.assertEqual(path.read_text(encoding="utf-8"), original)
+
+    async def test_full_trace_preserves_failure_without_raw_error(self):
+        self.bind(load_batch(DEMO), metadata={"profile": "full"})
+        _, text = await self.exercise([QUALITY, TimeoutError("SENSITIVE")])
+        self.assertIn("TIMEOUT", text)
+        path, = self.directory.glob("*.json")
+        body = path.read_text(encoding="utf-8")
+        trace = json.loads(body)
+        self.assertIsNone(trace["report"])
+        self.assertEqual(trace["model_rounds"], 2)
+        self.assertEqual(len(trace["events"]), 2)
+        self.assertNotIn("SENSITIVE", body)
+        self.assertFalse(list(self.directory.glob("*.md")))
+
+    async def test_full_trace_collision_warns_and_preserves_original(self):
+        self.bind(load_batch(DEMO), metadata={"profile": "full"})
+        from sensor_agent.full import run_id
+        session = await self.sessions.create_session(app_name="sensor_agent", user_id="test",
+                                                     session_id="run-a")
+        path = self.directory / f"investigation-{run_id(session).hex}.json"
+        path.write_text("original", encoding="utf-8")
+        _, text = await self.exercise([SAVE], new=False)
+        self.assertIn("Trace export failed", text)
+        self.assertEqual(path.read_text(encoding="utf-8"), "original")
+        self.assertTrue(path.with_suffix(".md").is_file())
+
+    async def test_sequential_full_run_can_use_thirteen_rounds(self):
+        self.bind(load_batch(DEMO), metadata={"profile": "full"})
+        responses, text = await self.exercise([QUALITY] * 10 + [DETECT, CONTEXT, SAVE])
+        self.assertIn(responses[-1]["path"], text)
+        self.assertEqual(len(responses), 13)
 
     async def test_real_entry_point_and_declared_parameters(self):
         self.assertEqual(load_batch(DEMO), transition_batch())

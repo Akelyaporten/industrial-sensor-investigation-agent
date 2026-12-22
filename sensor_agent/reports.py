@@ -107,13 +107,18 @@ def _render(batch: Batch, draft: dict, run_id: str) -> str:
             if context["status"] != "success":
                 raise ValueError(f"{motor} context lookup failed ({context['code']})")
             _check_finding(proposal, window, context, f"{motor}[{index}]")
-            label = f"{name} / {index + 1}"
+            label = f"{name} · Sequence {index + 1}"
             persistent += int(window["persistent"])
-            sequences.append(
-                f"{label} · {window['start_time']} to {window['last_sample_time']} "
-                f"({window['sample_count']} readings over {window['span_seconds']:g} s). "
-                f"Peak {window['peak']} mm/s RMS at {window['peak_time']} "
-                f"({_code(window['peak_event_id'])}).")
+            if window["sample_count"] == 1:
+                span = f"{window['start_time']} (single reading)"
+            else:
+                span = (f"{window['start_time']} to {window['last_sample_time']} "
+                        f"({window['sample_count']} readings over {window['span_seconds']:g} s)")
+            sequences.append(f"{label} · {span}. Peak {window['peak']} mm/s RMS at "
+                             f"{window['peak_time']} ({_code(window['peak_event_id'])}).")
+            if window["persistent"]:
+                sequences[-1] += (f" P0 confirmed at {window['confirmed_at']} in measurement time "
+                                  f"({_code(window['event_ids'][P0_MIN_SAMPLES - 1])}).")
             for row in context["samples"]:
                 event = row["event_id"]
                 evidence.append(f"{label} · {_code(event)} at {row['event_time']} · {values[event]} mm/s RMS")
@@ -129,6 +134,10 @@ def _render(batch: Batch, draft: dict, run_id: str) -> str:
                f"Persistent sequences · {persistent}",
                f"Short observations · {len(decisions) - persistent}",
                "P0 requires three consecutive readings ≥5.0 mm/s RMS at ten-second intervals."]
+    if decisions:
+        summary.append("Sequence numbers identify groups of elevated readings in time order. "
+                       "Numbering starts at 1 for each motor and includes short observations. "
+                       "The number does not indicate severity.")
     sections = [
         ("Executive summary", summary), ("Data quality", checks),
         ("Elevated sequences", sequences), ("Operating context", modes or ["No elevated sequence to match."]),

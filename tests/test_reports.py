@@ -39,6 +39,7 @@ class ReportTests(unittest.TestCase):
         self.assertFalse(self.directory.exists())
         self.finding["event_ids"][2] = "S3"
         text = self.read(self.save())
+        self.assertIn("P0 confirmed at 2026-01-01T00:00:30+00:00 in measurement time (`S3`)", text)
         self.assertEqual(text.count("\n## "), 8)
         for expected in ("6.2 mm/s RMS", "Review transition", "S3", "L1", "L2", "40 s"):
             self.assertIn(expected, text)
@@ -110,6 +111,28 @@ class ReportTests(unittest.TestCase):
         self.assertIn("missing slots", text)
         self.assertIn("10:00:20Z", text)
         self.assertIn("Short observations · 2", text)
+        self.assertNotIn("P0 confirmed", text)
+        self.assertIn("`M01` · Sequence 2 · 2026-01-01T10:00:30+00:00 (single reading)", text)
+        self.assertNotIn("1 readings", text)
+
+    def test_sequence_numbers_restart_and_link_sections_for_each_motor(self):
+        events = tuple(replace(e, motor_id="M02", event_id=f"B{i}", position=i + 7,
+                               vibration_rms_mm_s=5.5 if i in (0, 3) else 2.0)
+                       for i, e in enumerate(self.batch.events))
+        batch = replace(self.batch, motors=("M01", "M02"), events=self.batch.events + events)
+        self.draft["M02"] = [
+            dict(event_ids=[eid], log_ids=[], unresolved_event_ids=[eid],
+                 disposition="Short observation") for eid in ("B0", "B3")]
+        text = self.read(self.save(ReportWriter(batch, self.directory)))
+        self.assertIn("Numbering starts at 1 for each motor and includes short observations", text)
+        self.assertIn("does not indicate severity", text)
+        for section in ("Elevated sequences", "Operating context", "Incident classification",
+                        "Supporting evidence", "Recommended follow-up"):
+            body = text.split(f"## {section}\n", 1)[1].split("\n## ", 1)[0]
+            for label in ("`M01` · Sequence 1", "`M02` · Sequence 1", "`M02` · Sequence 2"):
+                self.assertIn(label, body)
+        self.assertIn("`M02` · Sequence 2 · `B3`", text)
+        self.assertNotIn("`M02` · Sequence 3", text)
 
     def test_no_elevations_and_no_usable_readings_are_distinct(self):
         self.draft = {"M01": []}
